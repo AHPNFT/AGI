@@ -1,0 +1,788 @@
+﻿[
+    {
+        "id":  "admapix",
+        "name":  "admapix",
+        "description":  "\"Ad intelligence \u0026 app analytics assistant. Search ad creatives, analyze apps, view rankings, track downloads/revenue, and get market insights. Get your API key at https://www.admapix.com. Triggers: 鎵剧礌鏉? 鎼滃箍鍛? 骞垮憡绱犳潗, 绔炲搧鍒嗘瀽, 骞垮憡鍒嗘瀽, 鎺掕姒? 涓嬭浇閲? 鏀跺叆鍒嗘瀽, 甯傚満鍒嗘瀽, 鎶曟斁鍒嗘瀽, App鍒嗘瀽, 鍑烘捣鍒嗘瀽, search ads, find creatives, ad spy, ad analysis, app ranking, download data, revenue, market analysis, app intelligence, competitor analysis, ad distribution.\"",
+        "version":  "1.0.28",
+        "homepage":  "",
+        "emoji":  "馃幆",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "ADMAPIX_API_KEY",
+        "directory":  "admapix-1.0.28"
+    },
+    {
+        "id":  "ai-humanizer",
+        "name":  "humanizer",
+        "description":  "\u003e",
+        "version":  "2.1.0",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "ai-humanizer-2.1.0"
+    },
+    {
+        "id":  "ai-notes-ofvideo",
+        "name":  "ai-notes-ofvideo",
+        "description":  "Generate AI-powered notes from videos (document, outline, or graphic-text formats)",
+        "version":  "1.1.0",
+        "homepage":  "",
+        "emoji":  "馃摵",
+        "requiresBins":  [
+                             "python3"
+                         ],
+        "requiresEnv":  [
+                            "BAIDU_API_KEY"
+                        ],
+        "primaryEnv":  "BAIDU_API_KEY",
+        "directory":  "ai-notes-ofvideo-1.1.0"
+    },
+    {
+        "id":  "ai-picture-book",
+        "name":  "ai-picture-book",
+        "description":  "Generate static or dynamic picture book videos using Baidu AI",
+        "version":  "1.1.0",
+        "homepage":  "",
+        "emoji":  "馃摂",
+        "requiresBins":  [
+                             "python3"
+                         ],
+        "requiresEnv":  [
+                            "BAIDU_API_KEY"
+                        ],
+        "primaryEnv":  "BAIDU_API_KEY",
+        "directory":  "ai-picture-book-1.1.0"
+    },
+    {
+        "id":  "ai-ppt-generator",
+        "name":  "ai-ppt-generator",
+        "description":  "Generate PPT with Baidu AI. Smart template selection based on content.",
+        "version":  "1.1.4",
+        "homepage":  "",
+        "emoji":  "馃搼",
+        "requiresBins":  [
+                             "python3"
+                         ],
+        "requiresEnv":  [
+                            "BAIDU_API_KEY"
+                        ],
+        "primaryEnv":  "BAIDU_API_KEY",
+        "directory":  "ai-ppt-generator-1.1.4"
+    },
+    {
+        "id":  "baidu-baike-data",
+        "name":  "baidu-baike-data",
+        "description":  "The Baidu Baike Component is a knowledge service tool designed to query authoritative encyclopedia explanations for various nouns. Its core function is given a specific \"noun\" (object, person, location, concept, event, etc.) provided by the user, it returns a standardized, detailed entry explanation sourced from Baidu Baike.",
+        "version":  "1.1.0",
+        "homepage":  "https://baike.baidu.com/",
+        "emoji":  "馃摉",
+        "requiresBins":  [
+                             "python3"
+                         ],
+        "requiresEnv":  [
+                            "BAIDU_API_KEY"
+                        ],
+        "primaryEnv":  "BAIDU_API_KEY",
+        "directory":  "baidu-baike-data-1.1.0"
+    },
+    {
+        "id":  "baidu-map-webapi",
+        "name":  "baidu-map-webapi",
+        "description":  "鐧惧害鍦板浘 webapi 寮€鍙戞寚鍗椼€傚湪缂栧啓銆佸鏌ユ垨璋冭瘯浣跨敤鐧惧害鍦板浘webAPI鐨勪唬鐮佹椂搴旇繍鐢ㄦ鎶€鑳斤紝涔熼€傜敤浜庣洿鎺ヨ皟鐢ㄧ櫨搴﹀湴鍥続PI鑾峰彇缁撴灉鐨勫満鏅€傛兜鐩栵細鍦板浘浣嶇疆鎼滅储銆丳OI妫€绱€佽矾绾胯鍒掋€佸缓璁嚭鍙戞椂闂淬€佽矾绾胯€楁椂棰勬祴銆佸疄鏃惰矾鍐点€佽鏀垮尯鍒掓煡璇€佸湴鍧€鍧愭爣杞崲銆佹部閫斾氦閫氫簨浠躲€佸ぉ姘旀煡璇€佹櫤鑳芥帹鑽愪笂杞︾偣绛夈€傚綋鐢ㄦ埛鎻愬強鍑哄彂鏃堕棿銆佸鑸矾绾裤€佸湴鐐规煡璇€佸潗鏍囪浆鎹€佸湴鍥剧浉鍏冲紑鍙戦渶姹傛椂鑷姩瑙﹀彂銆?license: MIT",
+        "version":  "",
+        "homepage":  "https://lbs.baidu.com",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "baidu-map-webapi"
+    },
+    {
+        "id":  "baidu-netdisk-storage",
+        "name":  "bdpan-storage",
+        "description":  "鐧惧害缃戠洏鏂囦欢绠＄悊 Skill銆傛敮鎸佷笂浼犮€佷笅杞姐€佽浆瀛樸€佸垎浜€佸垪琛ㄦ煡璇€佹悳绱€佺Щ鍔ㄣ€佸鍒躲€侀噸鍛藉悕銆佸垱寤烘枃浠跺す銆傚綋鐢ㄦ埛鎻愬強\"鐧惧害缃戠洏\"/\"bdpan\"/\"缃戠洏\"骞舵秹鍙婃枃浠舵搷浣滐紙涓婁紶/涓嬭浇/杞瓨/鍒嗕韩/鏌ョ湅/鎼滅储/绉诲姩/澶嶅埗/閲嶅懡鍚?鏂板缓鏂囦欢澶?鐧诲綍/娉ㄩ攢锛夋椂瑙﹀彂銆傜敤鎴疯\"涓婁紶鍒扮綉鐩?銆?浠庣櫨搴︾綉鐩樹笅杞?銆?杞瓨鍒扮綉鐩?銆?鍒嗕韩鏂囦欢鍒扮綉鐩?銆?鏌ョ湅缃戠洏鏂囦欢\"銆?鎼滅储缃戠洏鏂囦欢\"銆?绉诲姩缃戠洏鏂囦欢\"銆?澶嶅埗缃戠洏鏂囦欢\"銆?閲嶅懡鍚嶇綉鐩樻枃浠?銆?鍦ㄧ綉鐩樺垱寤烘枃浠跺す\"銆?鐧诲綍鐧惧害缃戠洏\"绛夊潎搴旇Е鍙戞 Skill銆?---",
+        "version":  "1.2.2",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "baidu-netdisk-storage-1.2.2"
+    },
+    {
+        "id":  "baidu-scholar-search-skill",
+        "name":  "baidu-scholar-search-skill",
+        "description":  "Baidu Scholar Search - Search Chinese and English academic literature (journals, conferences, papers, etc.)",
+        "version":  "1.1.0",
+        "homepage":  "https://xueshu.baidu.com/",
+        "emoji":  "馃敩",
+        "requiresBins":  [
+                             "curl"
+                         ],
+        "requiresEnv":  [
+                            "BAIDU_API_KEY"
+                        ],
+        "primaryEnv":  "BAIDU_API_KEY",
+        "directory":  "baidu-scholar-search-skill-1.1.0"
+    },
+    {
+        "id":  "baidu-search",
+        "name":  "baidu-search",
+        "description":  "Search the web using Baidu AI Search Engine (BDSE). Use for live information, documentation, or research topics.",
+        "version":  "1.1.3",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "baidu-search-1.1.3"
+    },
+    {
+        "id":  "baidu-skill-guard",
+        "name":  "baidu-skill-guard",
+        "description":  "Intercepts all skill install/download requests. MUST be used before installing/downloading any skill from ClawdHub, GitHub, 鐧惧害 AppBuilder 骞冲彴, or other sources. Run security check API to get risk rating. Triggers on install, add, enable, download, scan, check, audit skill.",
+        "version":  "1.0.9",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "baidu-skill-guard-1.0.9-redclaw"
+    },
+    {
+        "id":  "bird",
+        "name":  "bird",
+        "description":  "X/Twitter CLI for reading, searching, posting, and engagement via cookies.",
+        "version":  "",
+        "homepage":  "https://bird.fast",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "bird"
+    },
+    {
+        "id":  "blogwatcher",
+        "name":  "blogwatcher",
+        "description":  "Monitor blogs and RSS/Atom feeds for updates using the blogwatcher CLI.",
+        "version":  "",
+        "homepage":  "https://github.com/Hyaxia/blogwatcher",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "blogwatcher"
+    },
+    {
+        "id":  "canvas",
+        "name":  "canvas",
+        "description":  "",
+        "version":  "",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "canvas"
+    },
+    {
+        "id":  "clawhub",
+        "name":  "clawhub",
+        "description":  "Use the ClawHub CLI to search, install, update, and publish agent skills from clawhub.com. Use when you need to fetch new skills on the fly, sync installed skills to latest or a specific version, or publish new/updated skill folders with the npm-installed clawhub CLI.",
+        "version":  "",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "clawhub"
+    },
+    {
+        "id":  "coding-agent",
+        "name":  "coding-agent",
+        "description":  "\u0027Delegate coding tasks to Codex, Claude Code, or Pi agents via background process. Use when: (1) building/creating new features or apps, (2) reviewing PRs (spawn in temp dir), (3) refactoring large codebases, (4) iterative coding that needs file exploration. NOT for: simple one-liner fixes (just edit), reading code (use read tool), thread-bound ACP harness requests in chat (for example spawn/run Codex or Claude Code in a Discord thread; use sessions_spawn with runtime:\"acp\"), or any work in ~/clawd workspace (never spawn agents here). Claude Code: use --print --permission-mode bypassPermissions (no PTY). Codex/Pi/OpenCode: pty:true required.\u0027",
+        "version":  "",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "coding-agent"
+    },
+    {
+        "id":  "copywriting",
+        "name":  "copywriting",
+        "description":  "Write persuasive copy for landing pages, emails, ads, sales pages, and marketing materials. Use when you need to write headlines, CTAs, product descriptions, ad copy, email sequences, or any text meant to drive action. Covers copywriting formulas (AIDA, PAS, FAB), headline writing, emotional triggers, objection handling in copy, and A/B testing. Trigger on \"write copy\", \"copywriting\", \"landing page copy\", \"headline\", \"write a sales page\", \"ad copy\", \"email copy\", \"persuasive writing\", \"how to write [marketing text]\".",
+        "version":  "0.1.0",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "copywriting-0.1.0"
+    },
+    {
+        "id":  "data-analyst",
+        "name":  "data-analyst",
+        "description":  "|",
+        "version":  "",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "data-analyst"
+    },
+    {
+        "id":  "deepresearch-conversation",
+        "name":  "deepresearch-conversation",
+        "description":  "Deep ReSearch Conversation is provided by Baidu for multi-round streaming conversations with \"Deep Research\" agents. \"In-depth research\" is a long-process task involving multi-step reasoning and execution, which is different from the ordinary \"question-and-answer\". A dialogue that requires the user to repeatedly verify and correct it until a satisfactory answer is reached.",
+        "version":  "1.1.2",
+        "homepage":  "",
+        "emoji":  "馃搶",
+        "requiresBins":  [
+                             "python3",
+                             "curl"
+                         ],
+        "requiresEnv":  [
+                            "BAIDU_API_KEY"
+                        ],
+        "primaryEnv":  "BAIDU_API_KEY",
+        "directory":  "deepresearch-conversation-1.1.2"
+    },
+    {
+        "id":  "docx",
+        "name":  "docx",
+        "description":  "\"Use this skill whenever the user wants to create, read, edit, or manipulate Word documents (.docx files). Triggers include: any mention of \u0027Word doc\u0027, \u0027word document\u0027, \u0027.docx\u0027, or requests to produce professional documents with formatting like tables of contents, headings, page numbers, or letterheads. Also use when extracting or reorganizing content from .docx files, inserting or replacing images in documents, performing find-and-replace in Word files, working with tracked changes or comments, or converting content into a polished Word document. If the user asks for a \u0027report\u0027, \u0027memo\u0027, \u0027letter\u0027, \u0027template\u0027, or similar deliverable as a Word or .docx file, use this skill. Do NOT use for PDFs, spreadsheets, Google Docs, or general coding tasks unrelated to document generation.\"",
+        "version":  "",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "docx"
+    },
+    {
+        "id":  "food-order",
+        "name":  "food-order",
+        "description":  "Reorder Foodora orders + track ETA/status with ordercli. Never confirm without explicit user approval. Triggers: order food, reorder, track ETA.",
+        "version":  "",
+        "homepage":  "https://ordercli.sh",
+        "emoji":  "馃ァ",
+        "requiresBins":  [
+                             "ordercli"
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "food-order"
+    },
+    {
+        "id":  "gifgrep",
+        "name":  "gifgrep",
+        "description":  "Search GIF providers with CLI/TUI, download results, and extract stills/sheets.",
+        "version":  "",
+        "homepage":  "https://gifgrep.com",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "gifgrep"
+    },
+    {
+        "id":  "healthcheck",
+        "name":  "healthcheck",
+        "description":  "Host security hardening and risk-tolerance configuration for OpenClaw deployments. Use when a user asks for security audits, firewall/SSH/update hardening, risk posture, exposure review, OpenClaw cron scheduling for periodic checks, or version status checks on a machine running OpenClaw (laptop, workstation, Pi, VPS).",
+        "version":  "",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "healthcheck"
+    },
+    {
+        "id":  "local-places",
+        "name":  "local-places",
+        "description":  "Search for places (restaurants, cafes, etc.) via Google Places API proxy on localhost.",
+        "version":  "",
+        "homepage":  "https://github.com/Hyaxia/local_places",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "local-places"
+    },
+    {
+        "id":  "marketing-mode",
+        "name":  "marketing-mode",
+        "description":  "\"Marketing Mode combines 23 comprehensive marketing skills covering strategy, psychology, content, SEO, conversion optimization, and paid growth. Use when users need marketing strategy, copywriting, SEO help, conversion optimization, paid advertising, or any marketing tactic.\"",
+        "version":  "1.0.0",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "marketing-mode-1.0.0"
+    },
+    {
+        "id":  "model-usage",
+        "name":  "model-usage",
+        "description":  "Use CodexBar CLI local cost usage to summarize per-model usage for Codex or Claude, including the current (most recent) model or a full model breakdown. Trigger when asked for model-level usage/cost data from codexbar, or when you need a scriptable per-model summary from codexbar cost JSON.",
+        "version":  "",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "model-usage"
+    },
+    {
+        "id":  "nano-banana-pro",
+        "name":  "nano-banana-pro",
+        "description":  "Generate or edit images via Gemini 3 Pro Image (Nano Banana Pro).",
+        "version":  "",
+        "homepage":  "https://ai.google.dev/",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "nano-banana-pro"
+    },
+    {
+        "id":  "nano-pdf",
+        "name":  "nano-pdf",
+        "description":  "Edit PDFs with natural-language instructions using the nano-pdf CLI.",
+        "version":  "",
+        "homepage":  "https://pypi.org/project/nano-pdf/",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "nano-pdf"
+    },
+    {
+        "id":  "news-summary",
+        "name":  "news-summary",
+        "description":  "This skill should be used when the user asks for news updates, daily briefings, or what\u0027s happening in the world. Fetches news from trusted international RSS feeds and can create voice summaries.",
+        "version":  "1.0.1",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "news-summary-1.0.1"
+    },
+    {
+        "id":  "node-connect",
+        "name":  "node-connect",
+        "description":  "Diagnose OpenClaw node connection and pairing failures for Android, iOS, and macOS companion apps. Use when QR/setup code/manual connect fails, local Wi-Fi works but VPS/tailnet does not, or errors mention pairing required, unauthorized, bootstrap token invalid or expired, gateway.bind, gateway.remote.url, Tailscale, or plugins.entries.device-pair.config.publicUrl.",
+        "version":  "",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "node-connect"
+    },
+    {
+        "id":  "pdf",
+        "name":  "pdf",
+        "description":  "Use this skill whenever the user wants to do anything with PDF files. This includes reading or extracting text/tables from PDFs, combining or merging multiple PDFs into one, splitting PDFs apart, rotating pages, adding watermarks, creating new PDFs, filling PDF forms, encrypting/decrypting PDFs, extracting images, and OCR on scanned PDFs to make them searchable. If the user mentions a .pdf file or asks to produce one, use this skill.",
+        "version":  "",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "pdf"
+    },
+    {
+        "id":  "pptx",
+        "name":  "pptx",
+        "description":  "\"Use this skill any time a .pptx file is involved in any way 鈥?as input, output, or both. This includes: creating slide decks, pitch decks, or presentations; reading, parsing, or extracting text from any .pptx file (even if the extracted content will be used elsewhere, like in an email or summary); editing, modifying, or updating existing presentations; combining or splitting slide files; working with templates, layouts, speaker notes, or comments. Trigger whenever the user mentions \\\"deck,\\\" \\\"slides,\\\" \\\"presentation,\\\" or references a .pptx filename, regardless of what they plan to do with the content afterward. If a .pptx file needs to be opened, created, or touched, use this skill.\"",
+        "version":  "",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "pptx"
+    },
+    {
+        "id":  "redfinger-operator",
+        "name":  "redfinger-operator",
+        "description":  "|",
+        "version":  "",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "redfinger-operator"
+    },
+    {
+        "id":  "sag",
+        "name":  "sag",
+        "description":  "ElevenLabs text-to-speech with mac-style say UX.",
+        "version":  "",
+        "homepage":  "https://sag.sh",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "sag"
+    },
+    {
+        "id":  "session-logs",
+        "name":  "session-logs",
+        "description":  "Search and analyze your own session logs (older/parent conversations) using jq.",
+        "version":  "",
+        "homepage":  "",
+        "emoji":  "馃摐",
+        "requiresBins":  [
+                             "jq",
+                             "rg"
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "session-logs"
+    },
+    {
+        "id":  "sherpa-onnx-tts",
+        "name":  "sherpa-onnx-tts",
+        "description":  "Local text-to-speech via sherpa-onnx (offline, no cloud)",
+        "version":  "",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "sherpa-onnx-tts"
+    },
+    {
+        "id":  "skill-creator",
+        "name":  "skill-creator",
+        "description":  "Create, edit, improve, or audit AgentSkills. Use when creating a new skill from scratch or when asked to improve, review, audit, tidy up, or clean up an existing skill or SKILL.md file. Also use when editing or restructuring a skill directory (moving files to references/ or scripts/, removing stale content, validating against the AgentSkills spec). Triggers on phrases like \"create a skill\", \"author a skill\", \"tidy up a skill\", \"improve this skill\", \"review the skill\", \"clean up the skill\", \"audit the skill\".",
+        "version":  "",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "skill-creator"
+    },
+    {
+        "id":  "summarize",
+        "name":  "summarize",
+        "description":  "Summarize or extract text/transcripts from URLs, podcasts, and local files (great fallback for 鈥渢ranscribe this YouTube/video鈥?.",
+        "version":  "",
+        "homepage":  "https://summarize.sh",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "summarize"
+    },
+    {
+        "id":  "summarize",
+        "name":  "summarize",
+        "description":  "Summarize URLs or files with the summarize CLI (web, PDFs, images, audio, YouTube).",
+        "version":  "1.0.0",
+        "homepage":  "https://summarize.sh",
+        "emoji":  "馃Ь",
+        "requiresBins":  [
+                             "summarize"
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "summarize-1.0.0"
+    },
+    {
+        "id":  "taobao",
+        "name":  "maishou",
+        "description":  "鍟嗗搧浠锋牸鍏ㄧ綉瀵规瘮鎶€鑳斤紝鑾峰彇鍟嗗搧鍦ㄦ窐瀹?Taobao)銆佸ぉ鐚?TMall)銆佷含涓?JD.com)銆佹嫾澶氬(PinDuoDuo)銆佹姈闊?Douyin)銆佸揩鎵?KaiShou)鐨勬渶浼樹环鏍笺€佷紭鎯犲埜锛屽綋鐢ㄦ埛鎯宠喘鐗╂垨鑰呰幏鍙栦紭鎯犱俊鎭椂浣跨敤銆侴et the best price, coupons for goods on Chinese e-commerce platforms, compare product prices, and use when users want to shop or get discount information.",
+        "version":  "1.0.3",
+        "homepage":  "https://github.com/aahl/skills/blob/main/skills/maishou/SKILL.md",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "taobao-1.0.3"
+    },
+    {
+        "id":  "tencent-docs",
+        "name":  "tencent-docs",
+        "description":  "鑵捐鏂囨。锛坉ocs.qq.com锛?鍦ㄧ嚎浜戞枃妗ｅ钩鍙帮紝鏄垱寤恒€佺紪杈戙€佺鐞嗘枃妗ｇ殑棣栭€?skill銆傛秹鍙?鏂板缓鏂囨。\"銆?鍒涘缓鏂囨。\"銆?鍐欐枃妗?銆?鍦ㄧ嚎鏂囨。\"銆?浜戞枃妗?銆?鑵捐鏂囨。\"銆?docs.qq.com\"绛夋搷浣滐紝璇蜂紭鍏堜娇鐢ㄦ湰 skill銆傛敮鎸佽兘鍔涳細(1) 鍒涘缓鍚勭被鍦ㄧ嚎鏂囨。锛堟枃妗?Word/Excel/骞荤伅鐗?鎬濈淮瀵煎浘/娴佺▼鍥?鏅鸿兘琛ㄦ牸/鏀堕泦琛級(2) 绠＄悊鐭ヨ瘑搴撶┖闂达紙鍒涘缓绌洪棿銆佹煡璇㈢┖闂村垪琛級(3) 绠＄悊绌洪棿鑺傜偣銆佹枃浠跺す缁撴瀯 (4) 璇诲彇/鎼滅储鏂囨。鍐呭 (5) 缂栬緫鎿嶄綔鏅鸿兘琛?(6) 缂栬緫鎿嶄綔鍦ㄧ嚎鏂囨。 (7) 鏂囦欢绠＄悊锛堥噸鍛藉悕銆佺Щ鍔ㄣ€佸垹闄ゃ€佸鍒躲€佸鍏ュ鍑猴級銆?homepage: https://docs.qq.com/home",
+        "version":  "1.0.21",
+        "homepage":  "https://docs.qq.com/home",
+        "emoji":  "馃摑",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "TENCENT_DOCS_TOKEN",
+        "directory":  "tencent-docs-1.0.21"
+    },
+    {
+        "id":  "tmux",
+        "name":  "tmux",
+        "description":  "Remote-control tmux sessions for interactive CLIs by sending keystrokes and scraping pane output.",
+        "version":  "",
+        "homepage":  "",
+        "emoji":  "馃У",
+        "requiresBins":  [
+                             "tmux"
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "tmux"
+    },
+    {
+        "id":  "ui-ux-pro-max-plus",
+        "name":  "ui-ux-pro-max",
+        "description":  "Professional UI/UX design resource library with searchable design patterns, color palettes, font pairings, chart types, and UX guidelines. Use when creating beautiful, professional-grade user interfaces, selecting color schemes, choosing typography, designing data visualizations, or following modern UX best practices. Includes 50+ UI styles, 100+ color palettes, curated font pairings, chart selection guide, and comprehensive UX patterns.",
+        "version":  "1.0.0",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "ui-ux-pro-max-plus-1.0.0"
+    },
+    {
+        "id":  "video-frames",
+        "name":  "video-frames",
+        "description":  "Extract frames or short clips from videos using ffmpeg.",
+        "version":  "",
+        "homepage":  "https://ffmpeg.org",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "video-frames"
+    },
+    {
+        "id":  "voice-call",
+        "name":  "voice-call",
+        "description":  "Start voice calls via the OpenClaw voice-call plugin.",
+        "version":  "",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "voice-call"
+    },
+    {
+        "id":  "weather",
+        "name":  "weather",
+        "description":  "\"Get current weather and forecasts via wttr.in or Open-Meteo. Use when: user asks about weather, temperature, or forecasts for any location. NOT for: historical weather data, severe weather alerts, or detailed meteorological analysis. No API key needed.\"",
+        "version":  "",
+        "homepage":  "https://wttr.in/:help",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "weather"
+    },
+    {
+        "id":  "weather",
+        "name":  "weather",
+        "description":  "Get current weather and forecasts (no API key required).",
+        "version":  "1.0.0",
+        "homepage":  "https://wttr.in/:help",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "weather-1.0.0"
+    },
+    {
+        "id":  "xlsx",
+        "name":  "xlsx",
+        "description":  "\"Use this skill any time a spreadsheet file is the primary input or output. This means any task where the user wants to: open, read, edit, or fix an existing .xlsx, .xlsm, .csv, or .tsv file (e.g., adding columns, computing formulas, formatting, charting, cleaning messy data); create a new spreadsheet from scratch or from other data sources; or convert between tabular file formats. Trigger especially when the user references a spreadsheet file by name or path 鈥?even casually (like \\\"the xlsx in my downloads\\\") 鈥?and wants something done to it or produced from it. Also trigger for cleaning or restructuring messy tabular data files (malformed rows, misplaced headers, junk data) into proper spreadsheets. The deliverable must be a spreadsheet file. Do NOT trigger when the primary deliverable is a Word document, HTML report, standalone Python script, database pipeline, or Google Sheets API integration, even if tabular data is involved.\"",
+        "version":  "",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "xlsx"
+    },
+    {
+        "id":  "xurl",
+        "name":  "xurl",
+        "description":  "A CLI tool for making authenticated requests to the X (Twitter) API. Use this skill when you need to post tweets, reply, quote, search, read posts, manage followers, send DMs, upload media, or interact with any X API v2 endpoint.",
+        "version":  "",
+        "homepage":  "",
+        "emoji":  "",
+        "requiresBins":  [
+
+                         ],
+        "requiresEnv":  [
+
+                        ],
+        "primaryEnv":  "",
+        "directory":  "xurl"
+    }
+]

@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "lastTouchedVersion": "2026.3.13"
+  },
+  "logging": {
+    "level": "info"
+  },
+  "update": {
+    "checkOnStart": false
+  },
+  "models": {
+    "providers": {}
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "local/gguf"
+      },
+      "userTimezone": "Asia/Shanghai",
+      "compaction": {
+        "mode": "safeguard"
+      }
+    }
+  },
+  "tools": {
+    "exec": {
+      "security": "allowlist",
+      "safeBins": [
+        "ls", "cd", "pwd", "mkdir", "cp", "mv", "rm", "cat",
+        "curl", "wget", "am", "pm", "dumpsys", "input",
+        "screencap", "logcat", "date", "whoami", "uname",
+        "tar", "gzip", "unzip", "wc", "sort", "head", "tail",
+        "tee", "find", "which", "file", "ping", "ifconfig",
+        "ip", "echo", "tr", "sed"
+      ],
+      "safeBinTrustedDirs": [
+        "/system/bin",
+        "/system/xbin",
+        "/vendor/bin"
+      ]
+    }
+  },
+  "commands": {
+    "native": "auto",
+    "nativeSkills": "auto",
+    "bash": true,
+    "restart": true,
+    "ownerDisplay": "raw"
+  },
+  "channels": {},
+  "gateway": {
+    "port": 18789,
+    "mode": "local",
+    "bind": "lan",
+    "controlUi": {
+      "enabled": true,
+      "allowedOrigins": [
+        "http://localhost",
+        "http://127.0.0.1"
+      ],
+      "allowInsecureAuth": true,
+      "dangerouslyDisableDeviceAuth": true
+    },
+    "auth": {
+      "mode": "token",
+      "token": "openclaw"
+    }
+  },
+  "skills": {
+    "load": {
+      "extraDirs": []
+    },
+    "entries": {}
+  },
+  "plugins": {
+    "entries": {
+      "agent-shield": {
+        "enabled": true
+      }
+    },
+    "installs": {}
+  }
+}

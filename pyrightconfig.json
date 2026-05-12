@@ -1,0 +1,14 @@
+{
+  "exclude": [
+    "**/node_modules",
+    "**/.gradle",
+    "**/build",
+    "**/dist",
+    "**/__pycache__",
+    "**/.git",
+    "**/android-sdk",
+    "agi-native/app/build",
+    "agi-native/.gradle",
+    "agi-native/app/src/main/java/ai/agi/nativeapp/overlay"
+  ]
+}

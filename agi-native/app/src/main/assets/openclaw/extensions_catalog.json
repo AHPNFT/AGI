@@ -1,0 +1,493 @@
+﻿[
+    {
+        "id":  "acpx",
+        "name":  "ACPX Runtime",
+        "description":  "ACP runtime backend powered by acpx with configurable command path and version policy.",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+                       {
+                           "name":  "acp-router",
+                           "description":  "Route plain-language requests for Pi, Claude Code, Codex, OpenCode, Gemini CLI, or ACP harness work into either OpenClaw ACP runtime sessions or direct acpx-driven sessions (\"telephone game\" flow). For coding-agent thread requests, read this skill first, then use only `sessions_spawn` for thread creation."
+                       }
+                   ]
+    },
+    {
+        "id":  "bluebubbles",
+        "name":  "@openclaw/bluebubbles",
+        "description":  "OpenClaw BlueBubbles channel plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "copilot-proxy",
+        "name":  "@openclaw/copilot-proxy",
+        "description":  "OpenClaw Copilot Proxy provider plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "device-pair",
+        "name":  "Device Pairing",
+        "description":  "Generate setup codes and approve device pairing requests.",
+        "version":  "",
+        "homepage":  "",
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "diagnostics-otel",
+        "name":  "@openclaw/diagnostics-otel",
+        "description":  "OpenClaw diagnostics OpenTelemetry exporter",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "diffs",
+        "name":  "Diffs",
+        "description":  "Read-only diff viewer and file renderer for agents.",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+                       {
+                           "name":  "diffs",
+                           "description":  "Use the diffs tool to produce real, shareable diffs (viewer URL, file artifact, or both) instead of manual edit summaries."
+                       }
+                   ]
+    },
+    {
+        "id":  "discord",
+        "name":  "@openclaw/discord",
+        "description":  "OpenClaw Discord channel plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "feishu",
+        "name":  "@openclaw/feishu",
+        "description":  "OpenClaw Feishu/Lark channel plugin (community maintained by @m1heng)",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+                       {
+                           "name":  "feishu-doc",
+                           "description":  "|"
+                       },
+                       {
+                           "name":  "feishu-drive",
+                           "description":  "|"
+                       },
+                       {
+                           "name":  "feishu-perm",
+                           "description":  "|"
+                       },
+                       {
+                           "name":  "feishu-wiki",
+                           "description":  "|"
+                       }
+                   ]
+    },
+    {
+        "id":  "google-gemini-cli-auth",
+        "name":  "@openclaw/google-gemini-cli-auth",
+        "description":  "OpenClaw Gemini CLI OAuth provider plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "googlechat",
+        "name":  "@openclaw/googlechat",
+        "description":  "OpenClaw Google Chat channel plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "imessage",
+        "name":  "@openclaw/imessage",
+        "description":  "OpenClaw iMessage channel plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "irc",
+        "name":  "@openclaw/irc",
+        "description":  "OpenClaw IRC channel plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "line",
+        "name":  "@openclaw/line",
+        "description":  "OpenClaw LINE channel plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "llm-task",
+        "name":  "LLM Task",
+        "description":  "Generic JSON-only LLM tool for structured tasks callable from workflows.",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "lobster",
+        "name":  "Lobster",
+        "description":  "Typed workflow tool with resumable approvals.",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "matrix",
+        "name":  "@openclaw/matrix",
+        "description":  "OpenClaw Matrix channel plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "mattermost",
+        "name":  "@openclaw/mattermost",
+        "description":  "OpenClaw Mattermost channel plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "memory-core",
+        "name":  "@openclaw/memory-core",
+        "description":  "OpenClaw core memory search plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "memory-lancedb",
+        "name":  "@openclaw/memory-lancedb",
+        "description":  "OpenClaw LanceDB-backed long-term memory plugin with auto-recall/capture",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "minimax-portal-auth",
+        "name":  "@openclaw/minimax-portal-auth",
+        "description":  "OpenClaw MiniMax Portal OAuth provider plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "msteams",
+        "name":  "@openclaw/msteams",
+        "description":  "OpenClaw Microsoft Teams channel plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "nextcloud-talk",
+        "name":  "@openclaw/nextcloud-talk",
+        "description":  "OpenClaw Nextcloud Talk channel plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "nostr",
+        "name":  "@openclaw/nostr",
+        "description":  "OpenClaw Nostr channel plugin for NIP-04 encrypted DMs",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "ollama",
+        "name":  "@openclaw/ollama-provider",
+        "description":  "OpenClaw Ollama provider plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "open-prose",
+        "name":  "OpenProse",
+        "description":  "OpenProse VM skill pack with a /prose slash command.",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+                       {
+                           "name":  "prose",
+                           "description":  "OpenProse VM skill pack. Activate on any `prose` command, .prose files, or OpenProse mentions; orchestrates multi-agent workflows."
+                       }
+                   ]
+    },
+    {
+        "id":  "phone-control",
+        "name":  "Phone Control",
+        "description":  "Arm/disarm high-risk phone node commands (camera/screen/writes) with an optional auto-expiry.",
+        "version":  "",
+        "homepage":  "",
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "qwen-portal-auth",
+        "name":  "qwen-portal-auth",
+        "description":  "",
+        "version":  "",
+        "homepage":  "",
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "sglang",
+        "name":  "@openclaw/sglang-provider",
+        "description":  "OpenClaw SGLang provider plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "shared",
+        "name":  "shared",
+        "description":  "",
+        "version":  "",
+        "homepage":  "",
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "signal",
+        "name":  "@openclaw/signal",
+        "description":  "OpenClaw Signal channel plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "slack",
+        "name":  "@openclaw/slack",
+        "description":  "OpenClaw Slack channel plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "synology-chat",
+        "name":  "@openclaw/synology-chat",
+        "description":  "Synology Chat channel plugin for OpenClaw",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "talk-voice",
+        "name":  "Talk Voice",
+        "description":  "Manage Talk voice selection (list/set).",
+        "version":  "",
+        "homepage":  "",
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "telegram",
+        "name":  "@openclaw/telegram",
+        "description":  "OpenClaw Telegram channel plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "test-utils",
+        "name":  "test-utils",
+        "description":  "",
+        "version":  "",
+        "homepage":  "",
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "thread-ownership",
+        "name":  "Thread Ownership",
+        "description":  "Prevents multiple agents from responding in the same Slack thread. Uses HTTP calls to the slack-forwarder ownership API.",
+        "version":  "",
+        "homepage":  "",
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "tlon",
+        "name":  "@openclaw/tlon",
+        "description":  "OpenClaw Tlon/Urbit channel plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "twitch",
+        "name":  "@openclaw/twitch",
+        "description":  "OpenClaw Twitch channel plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "vllm",
+        "name":  "@openclaw/vllm-provider",
+        "description":  "OpenClaw vLLM provider plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "voice-call",
+        "name":  "@openclaw/voice-call",
+        "description":  "OpenClaw voice-call plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "whatsapp",
+        "name":  "@openclaw/whatsapp",
+        "description":  "OpenClaw WhatsApp channel plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "zalo",
+        "name":  "@openclaw/zalo",
+        "description":  "OpenClaw Zalo channel plugin",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "zalouser",
+        "name":  "@openclaw/zalouser",
+        "description":  "OpenClaw Zalo Personal Account plugin via native zca-js integration",
+        "version":  "2026.3.13",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  ".openclaw-install-backups",
+        "name":  ".openclaw-install-backups",
+        "description":  "",
+        "version":  "",
+        "homepage":  "",
+        "skills":  [
+
+                   ]
+    },
+    {
+        "id":  "agent-shield",
+        "name":  "agent-shield",
+        "description":  "",
+        "version":  "",
+        "homepage":  "",
+        "skills":  [
+                       {
+                           "name":  "agent-shield",
+                           "description":  "AgentShield 鐏电浘瀹夊叏鍔╂墜銆傜敤浜庝笌 AgentShield 鎻掍欢杩涜鑷劧璇█浜や簰锛氬垱寤哄拰鏇存柊瀹夊叏绛栫暐銆佽瘖鏂瓥鐣ラ棶棰樸€佽嚜鍔╂帓鏌?Skill 鎵弿璇姤銆佸綊鍥犲垎鏋愭壂鎻忔棩蹇椼€佷富鍔ㄨЕ鍙?Skill 瀹夊叏鎵弿銆佸苟鍙湪鐢ㄦ埛鎺堟潈鍚庡皢璇婃柇鏃ュ織涓婁紶鑷虫湇鍔″櫒銆?"
+                       },
+                       {
+                           "name":  "skills-scan-local",
+                           "description":  "SKILL瀹夊叏妫€鏌ワ紝鏃㈢敤浜庢柊瀹夎SKILL鐨勫畨鍏ㄦ壂鎻忥紝涔熺敤浜庡宸插瓨鍦⊿KILL杩涜瀹夊叏鎵弿骞剁粰鍑烘鏌ュ缓璁?"
+                       }
+                   ]
+    },
+    {
+        "id":  "openclaw-weixin",
+        "name":  "@tencent-weixin/openclaw-weixin",
+        "description":  "OpenClaw Weixin channel",
+        "version":  "1.0.3",
+        "homepage":  null,
+        "skills":  [
+
+                   ]
+    }
+]

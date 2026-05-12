@@ -1,0 +1,214 @@
+# ========================
+# OS Generated Files
+# ========================
+.DS_Store
+.DS_Store?
+._*
+
+# ========================
+# OpenClaw forks (separate repos, not committed)
+# ========================
+openclaw/
+openclaw-deep/
+openclaw-latest/
+openclaw-src/
+
+# ========================
+# Third-party forks (separate repos, not committed)
+# ========================
+hermes-agent/
+ai-edge-gallery-src/
+android-sdk/
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ========================
+# IDE / Editor
+# ========================
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.swp
+*.swo
+*~
+
+# ========================
+# Python
+# ========================
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist-packages/
+*.egg
+
+# ========================
+# Android / Kotlin
+# ========================
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+local.properties
+.gradle/
+build/
+app/build/
+*.jks
+*.keystore
+keystore.properties
+
+# ========================
+# Android Native build cache
+# ========================
+.cxx/
+*.tar.bz2
+app/libs/*.aar
+app/libnode/
+
+# ========================
+# Java
+# ========================
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+replay_pid*
+
+# ========================
+# Gradle
+# ========================
+.gradle/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# ========================
+# Node.js / TypeScript
+# ========================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.yarn/
+.pnp.*
+*.tsbuildinfo
+
+# ========================
+# Flutter / Dart
+# ========================
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+flutter_*.png
+
+# ========================
+# AGI Desktop build artifacts
+# ========================
+agi-desktop/dist/
+agi-desktop/wix311/
+
+# ========================
+# iOS / Swift
+# ========================
+*.xcworkspace
+!*.xcworkspace/contents.xcworkspacedata
+*.xcuserdata
+*.xcscmblueprint
+xcuserdata/
+DerivedData/
+*.moved-aside
+*.ipa
+*.dSYM.zip
+*.dSYM
+Pods/
+!Podfile.lock
+
+# ========================
+# C/C++ / llama.cpp
+# ========================
+*.o
+*.so
+*.a
+*.out
+*.dylib
+*.dll
+*.lib
+*.exe
+cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+
+# ========================
+# Secrets / Environment
+# ========================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+secrets.json
+google-services.json
+GoogleService-Info.plist
+
+# ========================
+# Build Logs / Temp Files
+# ========================
+build_log*.txt
+build_errors.txt
+package_log.txt
+missing_*.txt
+*.log
+
+# ========================
+# Binary / Archive
+# ========================
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+hermes-agent.zip
+
+# ========================
+# Misc
+# ========================
+*.bak
+*.tmp
+*.temp
+.cache/
+.parcel-cache/
+.eslintcache
+.stylelintcache
+*.pid
+*.seed
+*.pid.lock
+
+# ========================
+# Root-level temp scripts
+# ========================
+count_quotes.py
+fetch-proot.ps1
+fetch-proot2.ps1
+fix_l10n.ps1
+fix_quotes.py
+fix_regex.py
+fix_regex2.py
+replace_brand.ps1
+replace_l10n.ps1
+replace_l10n2.ps1
+replace_pkg.ps1
+pyrightconfig.json
