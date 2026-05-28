@@ -10,6 +10,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -170,7 +171,8 @@ object SelfUpdateManager {
         return try {
             val parts = versionName.split(".")
             var code = 0
-            for (i in parts.indices.coerceAtMost(3)) {
+            val maxIndex = minOf(parts.size, 3)
+            for (i in 0 until maxIndex) {
                 code = code * 100 + (parts[i].toIntOrNull() ?: 0)
             }
             code

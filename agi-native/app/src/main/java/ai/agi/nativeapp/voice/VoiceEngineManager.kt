@@ -405,8 +405,10 @@ object VoiceEngineManager {
     fun isModelDownloaded(context: Context, lang: VoiceLanguage, type: String): Boolean {
         if (type != "stt") return false
         val modelId = lang.sttModelId
-        val dir = File(context.filesDir, "voice/stt/$modelId")
-        return dir.exists() && dir.listFiles()?.isNotEmpty() == true
+        val internalDir = File(context.filesDir, "voice/stt/$modelId")
+        if (internalDir.exists() && internalDir.listFiles()?.isNotEmpty() == true) return true
+        val externalDir = File(android.os.Environment.getExternalStorageDirectory(), "AGI/workspace/voice/stt/$modelId")
+        return externalDir.exists() && externalDir.listFiles()?.isNotEmpty() == true
     }
 
     fun getLocalModels(context: Context): Map<String, List<String>> {

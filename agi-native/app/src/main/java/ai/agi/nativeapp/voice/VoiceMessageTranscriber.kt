@@ -229,23 +229,19 @@ object VoiceMessageTranscriber {
     private fun recognizeWithSherpa(data: ShortArray, sampleRate: Int): String {
         return try {
             val recognizer = offlineRecognizer ?: return ""
-            val createStreamMethod = recognizer.javaClass.getMethod("createStream")
-            val stream = createStreamMethod.invoke(recognizer)
+            val stream = recognizer.javaClass.getMethod("createStream", String::class.java).invoke(recognizer, "")
 
-            val acceptMethod = stream.javaClass.getMethod("acceptWaveform", ShortArray::class.java, Int::class.java)
-            acceptMethod.invoke(stream, data, sampleRate)
+            val floatArray = FloatArray(data.size) { data[it] / 32768f }
+            stream.javaClass.getMethod("acceptWaveform", FloatArray::class.java, Int::class.javaPrimitiveType)
+                .invoke(stream, floatArray, sampleRate)
 
             val isReadyMethod = recognizer.javaClass.getMethod("isReady", stream.javaClass)
-            while (isReadyMethod.invoke(recognizer, stream) as Boolean) {
-                val decodeMethod = recognizer.javaClass.getMethod("decode", stream.javaClass)
-                decodeMethod.invoke(recognizer, stream)
+            while (isReadyMethod.invoke(recognizer, stream) as? Boolean == true) {
+                recognizer.javaClass.getMethod("decode", stream.javaClass).invoke(recognizer, stream)
             }
 
-            val getResultMethod = recognizer.javaClass.getMethod("getResult", stream.javaClass)
-            val result = getResultMethod.invoke(recognizer, stream)
-            val text = result.javaClass.getMethod("getText").invoke(result) as String
+            val text = recognizer.javaClass.getMethod("getText", stream.javaClass).invoke(recognizer, stream) as? String ?: ""
 
-            stream.javaClass.getMethod("close").invoke(stream)
             text.trim()
         } catch (e: Exception) {
             RuntimeLogger.e(TAG, "Sherpa识别失败: ${e.message}", e)

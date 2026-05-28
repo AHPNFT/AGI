@@ -400,9 +400,8 @@ class MossTtsEngine(
         _config = config
     }
 
-    override fun isModelDownloaded(type: String): Boolean {
-        val ctx = appContext ?: return false
-        return MossTtsModelDownloader.isModelDownloaded(ctx)
+    override fun isModelDownloaded(context: Context, type: String): Boolean {
+        return MossTtsModelDownloader.isModelDownloaded(context)
     }
 
     override suspend fun downloadModel(context: Context, type: String, onProgress: (Float) -> Unit) {

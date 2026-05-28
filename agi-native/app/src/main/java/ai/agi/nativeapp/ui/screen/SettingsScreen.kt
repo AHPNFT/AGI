@@ -48,6 +48,7 @@ import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Help
@@ -789,7 +790,7 @@ fun SettingsScreen(
         ToggleRow(label = stringResource(R.string.root_mode), description = when (rootStatus) { is RootCheckResult.Granted -> stringResource(R.string.root_available); else -> stringResource(R.string.root_unavailable) }, checked = rootEnabled, onCheckedChange = { viewModel.setRootEnabled(it) })
         Spacer(modifier = Modifier.height(16.dp))
         SectionHeader(stringResource(R.string.mcp_server_title))
-        SettingsNavCard(Icons.Filled.Outbox, stringResource(R.string.mcp_server_title), stringResource(R.string.mcp_server_manage_desc), onNavigateToMcpServer)
+        SettingsNavCard(Icons.Filled.Dns, stringResource(R.string.mcp_server_title), stringResource(R.string.mcp_server_manage_desc), onNavigateToMcpServer)
         SettingsNavCard(Icons.Filled.Settings, stringResource(R.string.config_manager_title), stringResource(R.string.config_manager_desc), onNavigateToConfigManager)
         Spacer(modifier = Modifier.height(16.dp))
         SectionHeader(stringResource(R.string.workspace))

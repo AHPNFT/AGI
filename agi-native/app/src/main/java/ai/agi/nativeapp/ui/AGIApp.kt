@@ -51,6 +51,7 @@ import ai.agi.nativeapp.ui.screen.LogViewerScreen
 import ai.agi.nativeapp.ui.screen.MarketScreen
 import ai.agi.nativeapp.ui.screen.PermissionGuideScreen
 import ai.agi.nativeapp.ui.screen.SettingsAdvancedScreen
+import ai.agi.nativeapp.ui.screen.SettingsAboutScreen
 import ai.agi.nativeapp.ui.screen.SettingsGeneralScreen
 import ai.agi.nativeapp.ui.screen.SettingsModelScreen
 import ai.agi.nativeapp.ui.screen.SettingsPermissionsScreen

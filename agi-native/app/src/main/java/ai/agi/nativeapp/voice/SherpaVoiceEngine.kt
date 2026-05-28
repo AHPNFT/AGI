@@ -85,33 +85,23 @@ class SherpaVoiceEngine(
     private fun initSTT(context: Context) {
         val lang = _config.language
         val modelDir = File(context.filesDir, "voice/stt/${lang.sttModelId}")
-        RuntimeLogger.i(TAG, "[initSTT] 开始初始化, modelDir=$modelDir")
+        RuntimeLogger.i(TAG, "[initSTT] modelDir=$modelDir")
         if (!modelDir.exists() || modelDir.listFiles()?.isEmpty() != false) {
             RuntimeLogger.w(TAG, "STT model not downloaded: ${lang.sttModelId}")
             recognizer = null
             return
         }
 
-        val files = modelDir.listFiles()?.map { it.name } ?: emptyList()
-        RuntimeLogger.i(TAG, "STT model dir contents: ${files.joinToString(", ")}")
-
         try {
-            RuntimeLogger.i(TAG, "[initSTT] 开始加载Sherpa类")
             val featConfigClass = Class.forName("com.k2fsa.sherpa.onnx.FeatureConfig")
-            RuntimeLogger.i(TAG, "[initSTT] FeatureConfig类加载成功")
             val modelConfigClass = Class.forName("com.k2fsa.sherpa.onnx.OnlineModelConfig")
-            RuntimeLogger.i(TAG, "[initSTT] OnlineModelConfig类加载成功")
             val transducerConfigClass = Class.forName("com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig")
-            RuntimeLogger.i(TAG, "[initSTT] OnlineTransducerModelConfig类加载成功")
             val recognizerConfigClass = Class.forName("com.k2fsa.sherpa.onnx.OnlineRecognizerConfig")
-            RuntimeLogger.i(TAG, "[initSTT] OnlineRecognizerConfig类加载成功")
             val recognizerClass = Class.forName("com.k2fsa.sherpa.onnx.OnlineRecognizer")
-            RuntimeLogger.i(TAG, "[initSTT] OnlineRecognizer类加载成功")
 
             val encoderFile = findModelFile(modelDir, "encoder")
             val decoderFile = findModelFile(modelDir, "decoder")
             val joinerFile = findModelFile(modelDir, "joiner")
-            RuntimeLogger.i(TAG, "[initSTT] 模型文件查找结果: encoder=$encoderFile, decoder=$decoderFile, joiner=$joinerFile")
 
             if (encoderFile == null || decoderFile == null || joinerFile == null) {
                 RuntimeLogger.w(TAG, "STT model files incomplete: encoder=$encoderFile, decoder=$decoderFile, joiner=$joinerFile")
@@ -119,74 +109,38 @@ class SherpaVoiceEngine(
                 return
             }
 
-            RuntimeLogger.i(TAG, "STT model files: encoder=${encoderFile.name}, decoder=${decoderFile.name}, joiner=${joinerFile.name}")
-
             val tokensFile = findModelFile(modelDir, "tokens")
-            RuntimeLogger.i(TAG, "[initSTT] tokens文件查找结果: $tokensFile")
             if (tokensFile == null) {
                 RuntimeLogger.w(TAG, "STT tokens.txt not found")
                 recognizer = null
                 return
             }
 
-            RuntimeLogger.i(TAG, "[initSTT] 创建配置实例")
+            RuntimeLogger.i(TAG, "[initSTT] model: encoder=${encoderFile.name}, decoder=${decoderFile.name}, joiner=${joinerFile.name}, tokens=${tokensFile.name}")
             
             try {
-                RuntimeLogger.i(TAG, "[initSTT] 尝试创建TransducerConfig")
                 val transducerConfig = transducerConfigClass.getConstructor().newInstance()
-                RuntimeLogger.i(TAG, "[initSTT] TransducerConfig实例创建成功，开始设置encoder")
                 transducerConfigClass.getMethod("setEncoder", String::class.java).invoke(transducerConfig, encoderFile.absolutePath)
-                RuntimeLogger.i(TAG, "[initSTT] encoder设置成功")
                 transducerConfigClass.getMethod("setDecoder", String::class.java).invoke(transducerConfig, decoderFile.absolutePath)
-                RuntimeLogger.i(TAG, "[initSTT] decoder设置成功")
                 transducerConfigClass.getMethod("setJoiner", String::class.java).invoke(transducerConfig, joinerFile.absolutePath)
-                RuntimeLogger.i(TAG, "[initSTT] joiner设置成功")
 
-                RuntimeLogger.i(TAG, "[initSTT] 尝试创建ModelConfig")
                 val modelConfig = modelConfigClass.getConstructor().newInstance()
-                RuntimeLogger.i(TAG, "[initSTT] ModelConfig实例创建成功，开始设置transducer")
                 modelConfigClass.getMethod("setTransducer", transducerConfigClass).invoke(modelConfig, transducerConfig)
-                RuntimeLogger.i(TAG, "[initSTT] transducer设置成功")
                 modelConfigClass.getMethod("setTokens", String::class.java).invoke(modelConfig, tokensFile.absolutePath)
-                RuntimeLogger.i(TAG, "[initSTT] tokens设置成功")
                 modelConfigClass.getMethod("setNumThreads", Int::class.java).invoke(modelConfig, 2)
-                RuntimeLogger.i(TAG, "[initSTT] numThreads设置成功")
 
-                RuntimeLogger.i(TAG, "[initSTT] 尝试创建FeatureConfig")
                 val featConfig = featConfigClass.getConstructor().newInstance()
-                RuntimeLogger.i(TAG, "[initSTT] FeatureConfig实例创建成功，开始设置sampleRate")
                 featConfigClass.getMethod("setSampleRate", Int::class.java).invoke(featConfig, 16000)
-                RuntimeLogger.i(TAG, "[initSTT] sampleRate设置成功")
                 featConfigClass.getMethod("setFeatureDim", Int::class.java).invoke(featConfig, 80)
-                RuntimeLogger.i(TAG, "[initSTT] featureDim设置成功")
 
-                RuntimeLogger.i(TAG, "[initSTT] 尝试配置EndpointConfig")
-                try {
-                    val endpointConfigClass = Class.forName("com.k2fsa.sherpa.onnx.EndpointConfig")
-                    val endpointRuleClass = Class.forName("com.k2fsa.sherpa.onnx.EndpointRule")
-                    val endpointConfig = endpointConfigClass.getConstructor().newInstance()
-                    val rule1 = endpointRuleClass.getConstructor(Boolean::class.java, Float::class.java, Float::class.java).newInstance(true, 5.0f, 0.0f)
-                    val rule2 = endpointRuleClass.getConstructor(Boolean::class.java, Float::class.java, Float::class.java).newInstance(false, 3.0f, 20.0f)
-                    val rule3 = endpointRuleClass.getConstructor(Boolean::class.java, Float::class.java, Float::class.java).newInstance(false, 60.0f, 0.0f)
-                    endpointConfigClass.getMethod("setRule1", endpointRuleClass).invoke(endpointConfig, rule1)
-                    endpointConfigClass.getMethod("setRule2", endpointRuleClass).invoke(endpointConfig, rule2)
-                    endpointConfigClass.getMethod("setRule3", endpointRuleClass).invoke(endpointConfig, rule3)
-                    RuntimeLogger.i(TAG, "[initSTT] EndpointConfig设置成功: rule1=5.0s, rule2=3.0s/20s, rule3=60s")
-                } catch (e: Exception) {
-                    RuntimeLogger.w(TAG, "[initSTT] EndpointConfig设置失败(使用默认值): ${e.message}")
-                }
-
-                RuntimeLogger.i(TAG, "[initSTT] 尝试创建RecognizerConfig")
                 val config = recognizerConfigClass.getConstructor().newInstance()
-                RuntimeLogger.i(TAG, "[initSTT] RecognizerConfig实例创建成功，开始设置featConfig")
                 recognizerConfigClass.getMethod("setFeatConfig", featConfigClass).invoke(config, featConfig)
-                RuntimeLogger.i(TAG, "[initSTT] featConfig设置成功")
                 recognizerConfigClass.getMethod("setModelConfig", modelConfigClass).invoke(config, modelConfig)
 
                 try {
                     val endpointConfigClass = Class.forName("com.k2fsa.sherpa.onnx.EndpointConfig")
-                    val endpointConfig = endpointConfigClass.getConstructor().newInstance()
                     val endpointRuleClass = Class.forName("com.k2fsa.sherpa.onnx.EndpointRule")
+                    val endpointConfig = endpointConfigClass.getConstructor().newInstance()
                     val rule1 = endpointRuleClass.getConstructor(Boolean::class.java, Float::class.java, Float::class.java).newInstance(true, 5.0f, 0.0f)
                     val rule2 = endpointRuleClass.getConstructor(Boolean::class.java, Float::class.java, Float::class.java).newInstance(false, 3.0f, 20.0f)
                     val rule3 = endpointRuleClass.getConstructor(Boolean::class.java, Float::class.java, Float::class.java).newInstance(false, 60.0f, 0.0f)
@@ -194,43 +148,18 @@ class SherpaVoiceEngine(
                     endpointConfigClass.getMethod("setRule2", endpointRuleClass).invoke(endpointConfig, rule2)
                     endpointConfigClass.getMethod("setRule3", endpointRuleClass).invoke(endpointConfig, rule3)
                     recognizerConfigClass.getMethod("setEndpointConfig", endpointConfigClass).invoke(config, endpointConfig)
-                    RuntimeLogger.i(TAG, "[initSTT] EndpointConfig已应用到RecognizerConfig")
                 } catch (e: Exception) {
-                    RuntimeLogger.w(TAG, "[initSTT] 应用EndpointConfig失败: ${e.message}")
+                    RuntimeLogger.w(TAG, "[initSTT] EndpointConfig设置失败(使用默认值): ${e.message}")
                 }
-                RuntimeLogger.i(TAG, "[initSTT] modelConfig设置成功")
 
-                RuntimeLogger.i(TAG, "[initSTT] 尝试创建OnlineRecognizer")
-                // 尝试不同的构造函数签名
-                val constructors = recognizerClass.declaredConstructors
-                RuntimeLogger.i(TAG, "[initSTT] 可用构造函数: ${constructors.map { it.parameterTypes.joinToString(", ") { it.name } }}")
-                
-                // 优先尝试单参数构造函数 (只需要 config)
                 recognizer = try {
-                    val ctor = recognizerClass.getConstructor(recognizerConfigClass)
-                    RuntimeLogger.i(TAG, "[initSTT] 使用单参数构造函数")
-                    ctor.newInstance(config)
+                    recognizerClass.getConstructor(recognizerConfigClass).newInstance(config)
                 } catch (e: NoSuchMethodException) {
-                    RuntimeLogger.i(TAG, "[initSTT] 单参数不存在，尝试双参数 (AssetManager, Config)")
                     recognizerClass.getConstructor(
                         android.content.res.AssetManager::class.java, recognizerConfigClass
                     ).newInstance(null, config)
                 }
-                RuntimeLogger.i(TAG, "[initSTT] OnlineRecognizer实例创建成功")
-                
-                // 验证 createStream 方法是否存在
-                try {
-                    val streamMethod = recognizerClass.getMethod("createStream", String::class.java)
-                    RuntimeLogger.i(TAG, "[initSTT] createStream(String) 方法存在")
-                } catch (e: NoSuchMethodException) {
-                    try {
-                        recognizerClass.getMethod("createStream")
-                        RuntimeLogger.i(TAG, "[initSTT] createStream() 无参方法存在")
-                    } catch (e2: NoSuchMethodException) {
-                        val methods = recognizerClass.methods.map { it.name }.distinct()
-                        RuntimeLogger.w(TAG, "[initSTT] createStream 方法未找到, 可用方法: ${methods.joinToString(", ")}")
-                    }
-                }
+                RuntimeLogger.i(TAG, "[initSTT] OnlineRecognizer创建成功")
 
                 RuntimeLogger.i(TAG, "STT initialized for ${lang.code}")
             } catch (e: Exception) {
@@ -315,11 +244,6 @@ class SherpaVoiceEngine(
             audioRecord?.release()
         } catch (_: Exception) {}
         audioRecord = null
-        try {
-            recognizerStream?.let { stream ->
-                stream.javaClass.getMethod("release").invoke(stream)
-            }
-        } catch (_: Exception) {}
         recognizerStream = null
         isPrepared = false
         RuntimeLogger.i(TAG, "[unprepare] 预加载资源已释放")
@@ -328,11 +252,7 @@ class SherpaVoiceEngine(
     fun quickRecognize(samples: FloatArray): String? {
         val rec = recognizer ?: return null
         try {
-            val stream = try {
-                rec.javaClass.getMethod("createStream", String::class.java).invoke(rec, "")
-            } catch (_: Exception) {
-                rec.javaClass.getMethod("createStream").invoke(rec)
-            }
+            val stream = rec.javaClass.getMethod("createStream", String::class.java).invoke(rec, "")
 
             stream.javaClass.getMethod("acceptWaveform", FloatArray::class.java, Int::class.javaPrimitiveType)
                 .invoke(stream, samples, 16000)
@@ -341,17 +261,7 @@ class SherpaVoiceEngine(
                 rec.javaClass.getMethod("decode", stream.javaClass).invoke(rec, stream)
             }
 
-            val result = rec.javaClass.getMethod("getResult", stream.javaClass).invoke(rec, stream)
-            val rawText = result?.javaClass?.getMethod("getText")?.invoke(result)
-            val text = when (rawText) {
-                is String -> rawText
-                null -> ""
-                else -> rawText.toString()
-            }
-
-            try {
-                stream.javaClass.getMethod("release").invoke(stream)
-            } catch (_: Exception) {}
+            val text = rec.javaClass.getMethod("getText", stream.javaClass).invoke(rec, stream) as? String ?: ""
 
             val cleaned = text.trim()
             if (cleaned.isBlank() || cleaned == "null" || cleaned == "Null" || cleaned == "NULL") {
@@ -371,9 +281,12 @@ class SherpaVoiceEngine(
         }
 
         if (recognizer == null) {
+            val ctx = appContext ?: return
             val lang = _config.language
-            val modelDir = File(appContext?.filesDir ?: return, "voice/stt/${lang.sttModelId}")
-            val hasModelFiles = modelDir.exists() && modelDir.listFiles()?.isNotEmpty() == true
+            val internalDir = File(ctx.filesDir, "voice/stt/${lang.sttModelId}")
+            val externalDir = File(android.os.Environment.getExternalStorageDirectory(), "AGI/workspace/voice/stt/${lang.sttModelId}")
+            val hasModelFiles = (internalDir.exists() && internalDir.listFiles()?.isNotEmpty() == true) ||
+                                (externalDir.exists() && externalDir.listFiles()?.isNotEmpty() == true)
             val errorMsg = if (hasModelFiles) {
                 "STT 模型初始化失败。模型文件存在但无法加载，请检查模型文件是否完整或重新下载。"
             } else {
@@ -443,14 +356,13 @@ class SherpaVoiceEngine(
                 val shortBuffer = ShortArray(bufferSize)
                 val floatBuffer = FloatArray(bufferSize)
 
-                val getResultMethod = recognizer!!.javaClass.getMethod("getResult", stream.javaClass)
+                val getTextMethod = recognizer!!.javaClass.getMethod("getText", stream.javaClass)
                 val resetMethod = recognizer!!.javaClass.getMethod("reset", stream.javaClass)
                 val isReadyMethod = recognizer!!.javaClass.getMethod("isReady", stream.javaClass)
                 val decodeMethod = recognizer!!.javaClass.getMethod("decode", stream.javaClass)
                 val isEndpointMethod = recognizer!!.javaClass.getMethod("isEndpoint", stream.javaClass)
                 
-                val floatArrayClass = FloatArray(0).javaClass
-                val acceptMethod = stream.javaClass.getMethod("acceptWaveform", floatArrayClass, Integer.TYPE)
+                val acceptMethod = stream.javaClass.getMethod("acceptWaveform", FloatArray::class.java, Int::class.javaPrimitiveType)
                 
                 RuntimeLogger.i(TAG, "[startListening] 录音循环开始")
 
@@ -477,36 +389,41 @@ class SherpaVoiceEngine(
                         
                         val currentRecognizer = recognizer ?: break
                         
-                        while (isRecording) {
-                            val isReady = isReadyMethod.invoke(currentRecognizer, stream) as? Boolean ?: break
-                            if (!isReady) break
-                            
-                            decodeMethod.invoke(currentRecognizer, stream)
-                            
-                            val result = getResultMethod.invoke(currentRecognizer, stream)
-                            val text = result?.javaClass?.getMethod("getText")?.invoke(result) as? String ?: ""
-                            val isEndpoint = isEndpointMethod.invoke(currentRecognizer, stream) as? Boolean ?: false
+                        try {
+                            while (isRecording) {
+                                val isReady = isReadyMethod.invoke(currentRecognizer, stream) as? Boolean ?: break
+                                if (!isReady) break
+                                
+                                decodeMethod.invoke(currentRecognizer, stream)
+                                
+                                val text = getTextMethod.invoke(currentRecognizer, stream) as? String ?: ""
+                                val isEndpoint = isEndpointMethod.invoke(currentRecognizer, stream) as? Boolean ?: false
 
-                            if (text.isNotEmpty() || isEndpoint) {
-                                RuntimeLogger.d(TAG, "[识别] text='$text', isEndpoint=$isEndpoint")
-                            }
+                                if (text.isNotEmpty() || isEndpoint) {
+                                    RuntimeLogger.d(TAG, "[识别] text='$text', isEndpoint=$isEndpoint")
+                                }
 
-                            if (isEndpoint) {
-                                if (text.isNotEmpty()) {
-                                    lastRecognizedText = text
-                                    hasUnsentPartialResult = false
-                                    val durationSec = ((System.currentTimeMillis() - recordingStartTime) / 1000.0).toInt().coerceAtLeast(1)
-                                    voiceCallback?.invoke(VoiceResult.FinalText(text, "", durationSec))
-                                }
-                                if (!isRecording) break
-                                resetMethod.invoke(currentRecognizer, stream)
-                            } else {
-                                if (text.isNotEmpty()) {
-                                    lastRecognizedText = text
-                                    hasUnsentPartialResult = true
-                                    voiceCallback?.invoke(VoiceResult.PartialText(text))
+                                if (isEndpoint) {
+                                    if (text.isNotEmpty()) {
+                                        lastRecognizedText = text
+                                        hasUnsentPartialResult = false
+                                        val durationSec = ((System.currentTimeMillis() - recordingStartTime) / 1000.0).toInt().coerceAtLeast(1)
+                                        voiceCallback?.invoke(VoiceResult.FinalText(text, "", durationSec))
+                                    }
+                                    if (!isRecording) break
+                                    resetMethod.invoke(currentRecognizer, stream)
+                                } else {
+                                    if (text.isNotEmpty()) {
+                                        lastRecognizedText = text
+                                        hasUnsentPartialResult = true
+                                        voiceCallback?.invoke(VoiceResult.PartialText(text))
+                                    }
                                 }
                             }
+                        } catch (e: java.lang.reflect.InvocationTargetException) {
+                            val cause = e.cause
+                            RuntimeLogger.e(TAG, "[识别循环] 反射调用异常: ${cause?.javaClass?.simpleName}: ${cause?.message}")
+                            throw cause ?: e
                         }
                     }
                 }
@@ -527,8 +444,10 @@ class SherpaVoiceEngine(
                 }
 
             } catch (e: Exception) {
-                RuntimeLogger.e(TAG, "Listening error: ${e.message}")
-                voiceCallback?.invoke(VoiceResult.Error("Listening failed: ${e.message}"))
+                val cause = if (e is java.lang.reflect.InvocationTargetException) e.cause else e
+                val errorMsg = cause?.message ?: cause?.javaClass?.simpleName ?: e.message ?: e.javaClass.simpleName ?: "Unknown error"
+                RuntimeLogger.e(TAG, "Listening error: $errorMsg", cause ?: e)
+                voiceCallback?.invoke(VoiceResult.Error("Listening failed: $errorMsg"))
                 _state.value = VoiceEngineState.ERROR
             } finally {
                 isRecording = false
@@ -541,14 +460,6 @@ class SherpaVoiceEngine(
                     RuntimeLogger.w(TAG, "stop audioRecord failed: ${e.message}")
                 }
                 audioRecord = null
-                
-                try {
-                    recognizerStream?.let { stream ->
-                        stream.javaClass.getMethod("release").invoke(stream)
-                    }
-                } catch (e: Exception) {
-                    RuntimeLogger.w(TAG, "release stream failed: ${e.message}")
-                }
                 recognizerStream = null
                 
                 if (_state.value != VoiceEngineState.ERROR) {
@@ -573,7 +484,7 @@ class SherpaVoiceEngine(
         stopListening()
         stopSpeaking()
         try {
-            recognizer?.javaClass?.getMethod("close")?.invoke(recognizer)
+            recognizer?.javaClass?.getMethod("release")?.invoke(recognizer)
         } catch (_: Exception) {}
         recognizer = null
         _state.value = VoiceEngineState.IDLE
@@ -587,11 +498,13 @@ class SherpaVoiceEngine(
         }
     }
 
-    override fun isModelDownloaded(type: String): Boolean {
+    override fun isModelDownloaded(context: Context, type: String): Boolean {
         if (type != "stt") return false
         val lang = _config.language
-        val dir = File("/data/data/ai.agi.nativeapp/files/voice/stt/${lang.sttModelId}")
-        return dir.exists() && dir.listFiles()?.isNotEmpty() == true
+        val internalDir = File(context.filesDir, "voice/stt/${lang.sttModelId}")
+        if (internalDir.exists() && internalDir.listFiles()?.isNotEmpty() == true) return true
+        val externalDir = File(android.os.Environment.getExternalStorageDirectory(), "AGI/workspace/voice/stt/${lang.sttModelId}")
+        return externalDir.exists() && externalDir.listFiles()?.isNotEmpty() == true
     }
 
     override suspend fun downloadModel(context: Context, type: String, onProgress: (Float) -> Unit) {

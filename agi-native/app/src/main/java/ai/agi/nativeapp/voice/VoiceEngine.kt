@@ -70,6 +70,6 @@ interface VoiceEngine {
     fun stopSpeaking()
     fun release()
     fun updateConfig(config: VoiceEngineConfig)
-    fun isModelDownloaded(type: String): Boolean
+    fun isModelDownloaded(context: Context, type: String): Boolean
     suspend fun downloadModel(context: Context, type: String, onProgress: (Float) -> Unit)
 }

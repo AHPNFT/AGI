@@ -1037,14 +1037,14 @@ object ToolRegistry {
             name = "canvas_navigate",
             description = "Navigate the Canvas WebView to a URL. Opens the URL in the built-in Canvas browser for web content interaction.",
             parameters = mapOf(
-                "url" to mapOf("type" to "string", "description" to "The URL to navigate to")
+                "url" to ToolParam(type = "string", description = "The URL to navigate to")
             )
         ),
         ToolDefinition(
             name = "canvas_eval",
             description = "Evaluate JavaScript in the Canvas WebView. Requires an active Canvas WebView session.",
             parameters = mapOf(
-                "javaScript" to mapOf("type" to "string", "description" to "JavaScript code to evaluate in the Canvas WebView")
+                "javaScript" to ToolParam(type = "string", description = "JavaScript code to evaluate in the Canvas WebView")
             )
         ),
         ToolDefinition(

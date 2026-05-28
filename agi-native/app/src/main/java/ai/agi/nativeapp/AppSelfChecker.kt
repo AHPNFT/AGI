@@ -97,11 +97,17 @@ object AppSelfChecker {
     }
 
     private fun checkVoiceModels(context: Context): CheckItem {
-        val sttDir = File(context.filesDir, "voice/stt")
-        val ttsDir = File(context.filesDir, "voice/tts")
+        val sttInternalDir = File(context.filesDir, "voice/stt")
+        val sttExternalDir = File(android.os.Environment.getExternalStorageDirectory(), "AGI/workspace/voice/stt")
+        val hasSTT = (sttInternalDir.exists() && sttInternalDir.listFiles()?.isNotEmpty() == true) ||
+                     (sttExternalDir.exists() && sttExternalDir.listFiles()?.isNotEmpty() == true)
 
-        val hasSTT = sttDir.exists() && sttDir.listFiles()?.isNotEmpty() == true
-        val hasTTS = ttsDir.exists() && ttsDir.listFiles()?.isNotEmpty() == true
+        val ttsInternalDir = File(context.filesDir, "voice/tts")
+        val ttsExternalDir = File(android.os.Environment.getExternalStorageDirectory(), "AGI/workspace/voice/tts")
+        val hasTTSDir = (ttsInternalDir.exists() && ttsInternalDir.listFiles()?.isNotEmpty() == true) ||
+                        (ttsExternalDir.exists() && ttsExternalDir.listFiles()?.isNotEmpty() == true)
+        val hasMossTTS = ai.agi.nativeapp.voice.MossTtsModelDownloader.isModelDownloaded(context)
+        val hasTTS = hasTTSDir || hasMossTTS
 
         return when {
             hasSTT && hasTTS -> CheckItem("语音模型", Status.OK, "STT 和 TTS 模型均已下载", Severity.INFO)

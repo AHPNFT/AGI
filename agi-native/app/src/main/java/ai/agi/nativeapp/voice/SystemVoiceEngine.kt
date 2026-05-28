@@ -363,19 +363,18 @@ class SystemVoiceEngine(
         return try {
             val recognizer = sherpaRecognizer ?: return ""
             
-            val createStreamMethod = recognizer.javaClass.getMethod("createStream")
-            val stream = createStreamMethod.invoke(recognizer)
+            val stream = recognizer.javaClass.getMethod("createStream", String::class.java).invoke(recognizer, "")
             
-            val acceptMethod = stream.javaClass.getMethod("acceptWaveform", ShortArray::class.java, Int::class.java)
-            val getResultMethod = recognizer.javaClass.getMethod("getResult", stream.javaClass)
+            val floatArray = data.map { it / 32768f }.toFloatArray()
+            stream.javaClass.getMethod("acceptWaveform", FloatArray::class.java, Int::class.javaPrimitiveType)
+                .invoke(stream, floatArray, sampleRate)
             
-            val shortArray = data.toShortArray()
-            acceptMethod.invoke(stream, shortArray, sampleRate)
+            val isReadyMethod = recognizer.javaClass.getMethod("isReady", stream.javaClass)
+            while (isReadyMethod.invoke(recognizer, stream) as? Boolean == true) {
+                recognizer.javaClass.getMethod("decode", stream.javaClass).invoke(recognizer, stream)
+            }
             
-            val result = getResultMethod.invoke(recognizer, stream)
-            val text = result.javaClass.getMethod("getText").invoke(result) as String
-            
-            stream.javaClass.getMethod("close").invoke(stream)
+            val text = recognizer.javaClass.getMethod("getText", stream.javaClass).invoke(recognizer, stream) as? String ?: ""
             
             text
         } catch (e: Exception) {
@@ -557,7 +556,7 @@ class SystemVoiceEngine(
         }
     }
 
-    override fun isModelDownloaded(type: String): Boolean = true
+    override fun isModelDownloaded(context: Context, type: String): Boolean = true
 
     override suspend fun downloadModel(context: Context, type: String, onProgress: (Float) -> Unit) {
         onProgress(1f)

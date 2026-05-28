@@ -196,6 +196,7 @@ fun ChatScreen(
 
     var inputText by remember { mutableStateOf("") }
     var isRecording by remember { mutableStateOf(false) }
+    var isPressing by remember { mutableStateOf(false) }
     var voiceMode by remember { mutableStateOf(false) }
     var showModelPanel by remember { mutableStateOf(false) }
     var showConversationPanel by remember { mutableStateOf(false) }
@@ -230,23 +231,25 @@ fun ChatScreen(
         onDispose { mediaPlayer.release() }
     }
 
+    val voiceCallbackScope = remember { kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main + kotlinx.coroutines.SupervisorJob()) }
     val voiceCallback = remember {
         object : (VoiceResult) -> Unit {
             var recognizedText = ""
             override fun invoke(result: VoiceResult) {
-                when (result) {
-                    is VoiceResult.PartialText -> { recognizedText = result.text }
-                    is VoiceResult.FinalText -> {
-                        recognizedText = result.text
-                        if (recognizedText.isNotBlank()) {
-                            val audioDuration = result.audioDuration ?: 0
-                            viewModel.sendVoiceMessage(recognizedText, "", audioDuration)
-                            recognizedText = ""
+                voiceCallbackScope.launch {
+                    when (result) {
+                        is VoiceResult.PartialText -> { recognizedText = result.text }
+                        is VoiceResult.FinalText -> {
+                            recognizedText = result.text
+                            if (recognizedText.isNotBlank()) {
+                                val audioDuration = result.audioDuration ?: 0
+                                viewModel.sendVoiceMessage(recognizedText, "", audioDuration)
+                                recognizedText = ""
+                            }
                         }
-                    }
-                    is VoiceResult.Error -> {
-                        isRecording = false
-                        if (result.message.isNotEmpty()) Toast.makeText(context, result.message, Toast.LENGTH_LONG).show()
+                        is VoiceResult.Error -> {
+                            if (result.message.isNotEmpty()) Toast.makeText(context, result.message, Toast.LENGTH_LONG).show()
+                        }
                     }
                 }
             }
@@ -265,7 +268,7 @@ fun ChatScreen(
     }
     DisposableEffect(Unit) {
         VoiceEngineManager.prepareSTT()
-        onDispose { VoiceEngineManager.unprepareSTT(); recordingScope.cancel() }
+        onDispose { VoiceEngineManager.unprepareSTT(); recordingScope.cancel(); voiceCallbackScope.cancel() }
     }
 
     if (showCloudConfigDialog) {
@@ -390,18 +393,20 @@ fun ChatScreen(
             onInputTextChange = { inputText = it },
             isGenerating = isGenerating,
             isRecording = isRecording,
+            isPressing = isPressing,
             voiceMode = voiceMode,
             onSendClick = { if (inputText.isNotBlank()) { viewModel.sendMessage(inputText); inputText = "" } },
             onStopClick = { viewModel.stopGenerating() },
             onToggleVoiceMode = { voiceMode = !voiceMode },
             onStartRecording = {
+                isPressing = true
                 if (context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
                     isRecording = true
                 } else {
                     micPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
                 }
             },
-            onStopRecording = { isRecording = false },
+            onStopRecording = { isRecording = false; isPressing = false },
             onCameraClick = {
                 val photoFile = java.io.File(context.cacheDir, "photo_${System.currentTimeMillis()}.jpg")
                 cameraImageUri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", photoFile)
@@ -499,6 +504,7 @@ private fun ChatInputBar(
     onInputTextChange: (String) -> Unit,
     isGenerating: Boolean,
     isRecording: Boolean,
+    isPressing: Boolean,
     voiceMode: Boolean,
     onSendClick: () -> Unit,
     onStopClick: () -> Unit,
@@ -510,7 +516,7 @@ private fun ChatInputBar(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxWidth().background(AGISurface)) {
-        if (isRecording) {
+        if (isPressing) {
             Box(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center
@@ -540,21 +546,21 @@ private fun ChatInputBar(
                 Box(
                     modifier = Modifier.weight(1f).height(40.dp)
                         .clip(RoundedCornerShape(20.dp))
-                        .background(if (isRecording) AGIError.copy(alpha = 0.15f) else AGISurfaceVariant)
+                        .background(if (isPressing) AGIError.copy(alpha = 0.15f) else AGISurfaceVariant)
                         .pointerInput(Unit) {
                             detectTapGestures(
                                 onPress = {
                                     onStartRecording()
-                                    val released = tryAwaitRelease()
-                                    if (released) onStopRecording()
+                                    tryAwaitRelease()
+                                    onStopRecording()
                                 }
                             )
                         },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        if (isRecording) "手指上滑，取消发送" else "按住 说话",
-                        color = if (isRecording) AGIError else AGITextSecondary,
+                        if (isPressing) "手指上滑，取消发送" else "按住 说话",
+                        color = if (isPressing) AGIError else AGITextSecondary,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Medium
                     )
