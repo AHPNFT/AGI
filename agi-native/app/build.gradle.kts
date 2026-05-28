@@ -32,11 +32,11 @@ val finalVersionCode = newVersionCode
 val finalVersionName = "$versionMajor.$newVersionMinor.$newVersionPatch"
 
 android {
-    namespace = "ai.agi.nativeapp"
+    namespace = "ai.frankenAI.nativeapp"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "ai.agi.nativeapp"
+        applicationId = "ai.frankenAI.nativeapp"
         minSdk = 26
         targetSdk = 35
         versionCode = finalVersionCode
@@ -75,7 +75,7 @@ android {
         val variant = this
         variant.outputs.all {
             val output = this as com.android.build.gradle.internal.api.ApkVariantOutputImpl
-            output.outputFileName = "AGI-v${variant.versionName}.apk"
+            output.outputFileName = "frankenAI-v${variant.versionName}.apk"
         }
     }
 

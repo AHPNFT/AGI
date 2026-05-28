@@ -1,1 +1,1 @@
-rootProject.name = "agi-desktop"
+rootProject.name = "frankenAI-desktop"

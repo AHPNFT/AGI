@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AGI"
+rootProject.name = "frankenAI"
 include(":app")

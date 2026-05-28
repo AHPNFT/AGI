@@ -1,0 +1,420 @@
+package ai.frankenai.nativeapp.util
+
+object PinyinMatcher {
+
+    private val PINYIN_MAP: Map<Char, String> by lazy {
+        buildPinyinMap()
+    }
+
+    fun toPinyin(text: String): String {
+        val sb = StringBuilder()
+        for (ch in text) {
+            val py = PINYIN_MAP[ch]
+            if (py != null) {
+                if (sb.isNotEmpty()) sb.append(' ')
+                sb.append(py)
+            } else if (ch.isLetter()) {
+                if (sb.isNotEmpty()) sb.append(' ')
+                sb.append(ch.lowercaseChar())
+            }
+        }
+        return sb.toString()
+    }
+
+    fun matchesPinyin(text: String, keyword: String): Boolean {
+        val textPinyin = toPinyin(text)
+        val keywordPinyin = toPinyin(keyword)
+        if (textPinyin.isEmpty() || keywordPinyin.isEmpty()) return false
+        if (text.contains(keyword)) return true
+        if (textPinyin.contains(keywordPinyin)) return true
+        val textPinyinNoSpace = textPinyin.replace(" ", "")
+        val keywordPinyinNoSpace = keywordPinyin.replace(" ", "")
+        if (textPinyinNoSpace.contains(keywordPinyinNoSpace)) return true
+        val keywordChars = keywordPinyin.split(" ").filter { it.isNotEmpty() }
+        if (keywordChars.size >= 2) {
+            val allFound = keywordChars.all { kw ->
+                textPinyin.split(" ").any { it == kw || it.startsWith(kw) }
+            }
+            if (allFound) return true
+        }
+        return false
+    }
+
+    @Suppress("LongMethod")
+    private fun buildPinyinMap(): Map<Char, String> {
+        val data = """
+            å•?a å“?ai å“€:ai åŸ?ai æŒ?ai çš?ai ç™?ai çŸ?ai è‰?ai ç¢?ai çˆ?ai
+            é?an ä¿?an æŒ?an æš?an å²?an æ¡?an è°?an
+            è‚?ang æ˜?ang
+            å‡?ao ç†?ao å‚?ao å¥?ao æ‡?ao
+            å…?ba å·?ba æ‹?ba æŠ?ba çˆ?ba é?ba éœ?ba ç½?ba
+            ç™?bai ç™?bai æŸ?bai æ‘?bai è´?bai æ‹?bai ç¨?bai
+            ç?ban èˆ?ban é¢?ban æ?ban æ?ban ç‰?ban åŠ?ban å?ban ä¼?ban æ‰?ban æ‹?ban ç“?ban
+            å¸?bang ç»?bang æ¦?bang è†€:bang å‚?bang æ£?bang ç£?bang
+            åŒ?bao å‰?bao è–?bao å®?bao ä¿?bao å ?bao é¥?bao æŠ?bao æŠ?bao æš?bao çˆ?bao è±?bao
+            æ?bei åŒ?bei è´?bei å¤?bei èƒ?bei è¢?bei æ‚?bei ç¢?bei å?bei è¾?bei å€?bei
+            å¥?ben æœ?ben ç¬?ben
+            å´?beng ç»?beng ç”?beng æ³?beng è¹?beng
+            é€?bi æ¯?bi ç¬?bi å¸?bi å¿?bi æ¯?bi é—?bi å£?bi é?bi è‡?bi ç¢?bi å¼?bi
+            è¾?bian ç¼?bian æ‰?bian å?bian ä¾?bian è¾?bian è¾?bian è¾?bian é?bian
+            æ ?biao è¡?biao å½?biao
+            åˆ?bie æ†?bie
+            å®?bin æ¿?bin æ‘?bin é¬?bin
+            å†?bing å…?bing ä¸?bing é¥?bing ç—?bing å¹?bing ç§?bing
+            æ‹?bo æ³?bo ç?bo å‰?bo ä¼?bo æŸ?bo æ³?bo å‹?bo å?bo æ?bo è„?bo è†?bo é©?bo
+            è¡?bu æ?bu ä¸?bu å¸?bu æ­?bu éƒ?bu æ€?bu ç°?bu
+            æ“?ca çŒ?cai æ‰?cai è´?cai è£?cai é‡?cai å½?cai è¸?cai è?cai è”?cai
+            å?can é¤?can æ®?can æƒ?can æƒ?can ç?can
+            ä»?cang æ²?cang è‹?cang èˆ?cang è—?cang
+            æ“?cao æ›?cao è?cao
+            å†?ce ä¾?ce æµ?ce ç­?ce
+            å±?ceng æ›?ceng è¹?ceng
+            å?cha å·?cha èŒ?cha æŸ?cha å¯?cha æ?cha
+            æ‹?chai æŸ?chai è±?chai
+            äº?chan é˜?chan é¢?chan è?chan ç¼?chan
+            é•?chang å¸?chang å?chang å?chang åœ?chang ç•?chang å”?chang æ˜?chang çŒ?chang
+            è¶?chao æœ?chao æ½?chao å˜?chao æŠ?chao é’?chao å?chao ç‚?chao
+            è½?che æ‰?che æ’?che å½?che
+            æ²?chen é™?chen æ™?chen è¶?chen è¡?chen è‡?chen å°?chen å¿?chen
+            ç§?cheng æ’?cheng åŸ?cheng ç¨?cheng æˆ?cheng è¯?cheng æ‰?cheng ä¹?cheng æƒ?cheng ç›?cheng
+            å?chi æ±?chi è¿?chi é©?chi æŒ?chi å°?chi é½?chi è€?chi ç¿?chi èµ?chi æ–?chi ç‚?chi
+            å†?chong å…?chong å´?chong å®?chong è™?chong é‡?chong
+            æŠ?chou ä»?chou æ„?chou ä¸?chou è‡?chou ç­?chou é…?chou ç¨?chou ç»?chou
+            å‡?chu åˆ?chu é™?chu å?chu æ¥?chu å¤?chu å‚?chu è§?chu ç¡€:chu ç•?chu
+            æ?chuai
+            å·?chuan ç©?chuan ä¼?chuan èˆ?chuan å–?chuan ä¸?chuan
+            çª?chuang åº?chuang åˆ?chuang é—?chuang
+            å?chui ç‚?chui å?chui é”?chui æ?chui
+            æ˜?chun çº?chun å”?chun æ·?chun é†?chun è ?chun
+            ç»?chuo è¾?chuo
+            è¯?ci æ…?ci ç“?ci è¾?ci ç£?ci é›?ci æ­?ci æ¬?ci åˆ?ci èµ?ci
+            åŒ?cong è?cong è‘?cong ä»?cong ä¸?cong å‡?cong
+            ç²?cu ä¿?cu é†?cu ç°?cu çŒ?cu
+            çª?cuan ç¯?cuan çª?cuan
+            å‚?cui æ‘?cui è„?cui ç¿?cui æ‚?cui ç²?cui
+            æ?cun å­?cun å¯?cun
+            æ’?cuo æŒ?cuo æ?cuo é”?cuo
+            ç­?da è¾?da æ‰?da å¤?da
+            å‘?dai ä»?dai å¸?dai å¾?dai è¢?dai é€?dai æˆ?dai æ®?dai è´?dai æ€?dai
+            ä¸?dan å?dan æ‹?dan èƒ?dan æ—?dan ä½?dan å¼?dan è›?dan æ·?dan è¯?dan
+            å½?dang å…?dang æŒ?dang è?dang æ¡?dang
+            åˆ€:dao å¯?dao å²?dao å€?dao åˆ?dao é?dao ç¨?dao æ?dao è¹?dao ç›?dao
+            çš?de å¾?de å¾?de
+            ç?deng ç™?deng ç­?deng é‚?deng å‡?deng ç?deng è¹?deng
+            ä½?di æ»?di æ•?di ç¬?di åº?di åœ?di ç¬?di å¼?di é€?di å¸?di æŠ?di ç¼?di
+            é¢?dian å…?dian ç‚?dian ç”?dian åº?dian å?dian æ·€:dian æ®?dian å¥?dian
+            åˆ€:dia æ?dia
+            å?die è·?die è?die è°?die å?die
+            ä¸?ding å?ding é¡?ding é’?ding å®?ding è®?ding ä¸?ding
+            ä¸?dong å†?dong è‘?dong æ‡?dong åŠ?dong å†?dong æ ?dong æ´?dong
+            å…?dou æ–?dou è±?dou é€?dou é™?dou æŠ?dou
+            ç‹?du æ¯?du è¯?du å ?du èµ?du æ?du è‚?du åº?du æ¸?du é•€:du ç‚?du
+            ç«?duan çŸ?duan æ®?duan æ–?duan ç¼?duan é”?duan
+            å ?dui å¯?dui é˜?dui å…?dui
+            è¹?dun å?dun é¡?dun ç›?dun é’?dun
+            å¤?duo å¤?duo æœ?duo èº?duo å ?duo èˆ?duo æƒ?duo è·?duo
+            é¹?e ä¿?e å¨?e é¢?e æ?e é¥?e æ?en å„?er è€?er å°?er äº?er
+            å?fa ç½?fa ä¼?fa é˜€:fa ç­?fa æ³?fa
+            å¸?fan ç¿?fan å‡?fan çƒ?fan ç¹?fan å?fan è¿?fan çŠ?fan èŒ?fan æ³?fan é¥?fan è´?fan ç•?fan
+            æ–?fang æˆ?fang é˜?fang å¦?fang ä»?fang è®?fang æ”?fang çº?fang
+            é£?fei è‚?fei åŒ?fei è¯?fei åº?fei è´?fei è‚?fei æ²?fei ç¿?fei
+            åˆ?fen èŠ?fen çº?fen å?fen ç„?fen ç²?fen å¥?fen ä»?fen æ„?fen
+            ä¸?feng é£?feng å°?feng ç–?feng é”?feng èœ?feng é€?feng ç¼?feng å‡?feng å¥?feng ä½?feng
+            å¤?fu è‚?fu æ‰?fu æœ?fu æµ?fu ç¦?fu è¾?fu ä¿?fu è…?fu è…?fu èµ?fu å‰?fu è¦?fu èµ?fu å¤?fu å‚?fu ä»?fu è´?fu å¦?fu é™?fu å¯?fu
+            è¯?gai æ”?gai ç›?gai æº?gai æ¦?gai é’?gai
+            å¹?gan ç”?gan è‚?gan èµ?gan æ•?gan æ„?gan åˆ?gang é’?gang å²?gang æ¸?gang æ?gang çº?gang
+            é«?gao æ?gao ç¨?gao ç³?gao è†?gao å‘?gao
+            å“?ge æ­?ge æ?ge å‰?ge é?ge æ ?ge é˜?ge éš?ge è‘?ge ä¸?ge å?ge é“?ge
+            ç»?gei æ ?gen è·?gen
+            æ›?geng è€?geng
+            å·?gong å…?gong åŠ?gong æ”?gong å®?gong å¼?gong æ?gong å·?gong è´?gong å…?gong ä¾?gong
+            é’?gou æ²?gou ç‹?gou æ?gou è´?gou å¤?gou è‹?gou
+            ä¼?gu å­?gu å§?gu è¾?gu éª?gu è°?gu é¼?gu å?gu è‚?gu å›?gu æ•?gu é¡?gu é›?gu
+            ç“?gua åˆ?gua å¯?gua æŒ?gua è¤?gua
+            ä¹?guai æ‹?guai æ€?guai
+            å…?guan å®?guan å†?guan è§?guan ç®?guan é¦?guan ç½?guan æƒ?guan è´?guan æƒ?guan
+            å…?guang å¹?guang ç‹?guang é€?guang
+            å½?gui è§?gui ç¡?gui é¾?gui é—?gui è½?gui é¬?gui æŸ?gui è´?gui æ¡?gui è·?gui
+            æ»?gun æ£?gun
+            é”?guo å›?guo æ?guo è£?guo è¿?guo éƒ?guo
+            å“?ha éª?hai å­?hai æµ?hai å®?hai äº?hai éª?hai
+            å?han å¯?han éŸ?han ç½?han å–?han æ±?han æ—?han æ±?han æ?han æ†?han ç„?han
+            è¡?hang æ?hang èˆ?hang
+            è±?hao æ¯?hao å£?hao å¥?hao å?hao è€?hao æµ?hao è±?hao å‘?he
+            å–?he å?he ä½?he æ²?he æ ?he è?he è´?he å’?he èµ?he é¹?he è¤?he
+            é»?hei ç—?hen ç‹?hen æ?hen
+            å“?heng äº?heng æ¨?heng è¡?heng
+            è½?hong çº?hong å®?hong æ´?hong è™?hong é¸?hong å¼?hong
+            å“?hong çƒ?hong
+            ä¾?hou å–?hou çŒ?hou å?hou å?hou å?hou å€?hou ä¹?hu
+            å‘?hu å¿?hu è‘?hu ç‹?hu ç‹?hu èƒ?hu å£?hu æ¹?hu è?hu ç³?hu è™?hu äº?hu æˆ?hu æŠ?hu
+            èŠ?hua å“?hua å?hua çŒ?hua æ»?hua ç”?hua åˆ?hua åŒ?hua è¯?hua
+            æ€€:huai æ·?huai å?huai æ¬?huan ç?huan è¿?huan æ?huan å”?huan æ‚?huan ç¼?huan å¹?huan
+            è?huang æ…?huang çš?huang å‡?huang é»?huang æ™?huang è°?huang ç…?huang æ?huang
+            ç?hui æŒ?hui è¾?hui æ?hui å›?hui æ‚?hui æ±?hui ä¼?hui ç»?hui æƒ?hui æ¯?hui æ…?hui
+            å©?hun æµ?hun é­?hun æ·?hun é¦?hun
+            è±?huo æ´?huo ç?huo ä¼?huo è´?huo è?huo ç¥?huo æƒ?huo éœ?huo
+            å‡?ji è®?ji å‡?ji å?ji é¥?ji è‚?ji é¸?ji å§?ji ç§?ji åŸ?ji ç»?ji ç¼?ji æ¿€:ji å?ji å?ji æ?ji æ€?ji ç–?ji æ£?ji è¾?ji ç±?ji é›?ji å«?ji å·?ji æŒ?ji è„?ji è®?ji è®?ji é™?ji å‰?ji å­?ji æ—?ji æµ?ji ç»?ji å¯?ji ç¥?ji å¦?ji çº?ji è¿?ji å¿?ji æŠ€:ji ä¼?qi
+            å®?jia å¤?jia ä½?jia åŠ?jia å˜?jia ç”?jia å?jia ä»?jia æ?jia é©?jia å«?jia ç¨?jia
+            å?jian é—?jian è‰?jian ç›?jian å…?jian è‚?jian æ¸?jian ç…?jian ç¼?jian èŒ?jian æ£€:jian æ‹?jian ç®€:jian ä¿?jian å‰?jian å‡?jian è?jian æ§?jian é‰?jian è·?jian è´?jian è§?jian é”?jian ç®?jian ä»?jian å?jian èˆ?jian å»?jian å‰?jian æ¸?jian
+            æ±?jiang å§?jiang å°?jiang æµ?jiang åƒ?jiang ç–?jiang ç¼?jiang è®?jiang å¥?jiang è’?jiang åŒ?jiang é™?jiang é…?jiang
+            äº?jiao éƒ?jiao æµ?jiao éª?jiao å¨?jiao èƒ?jiao æ•?jiao è§?jiao è„?jiao æ?jiao å?jiao è¾?jiao è½?jiao çª?jiao åš?jiao
+            çš?jie ç§?jie è¡?jie é˜?jie èŠ?jie æ‹?jie æ?jie æ?jie ç?jie æˆ?jie ç«?jie ç»?jie è§?jie å§?jie ä»?jie æˆ?jie èŠ?jie ç•?jie å€?jie å±?jie ç–?jie
+            å·?jin ä»?jin é‡?jin æ´?jin ç­?jin ä»?jin ç´?jin è°?jin é”?jin å°?jin åŠ?jin è¿?jin è¿?jin æµ?jin ç¦?jin æ™?jin è?jing
+            äº?jing ç»?jing ç²?jing ç?jing æ™?jing é²?jing æƒ?jing ç²?jing äº?jing è­?jing æ™?jing é¢?jing é?jing å¢?jing é•?jing å¾?jing ç—?jing ç«?jing å‡€:jing æ•?jing ç«?jing ç«?jing
+            ç©?jiu çº?jiu é¸?jiu æ?jiu ä¹?jiu ä¹?jiu ç?jiu é…?jiu æ—?jiu æ•?jiu å°?jiu èˆ?jiu å’?jiu
+            å±?ju é©?ju æ‹?ju ç‹?ju ç–?ju é©?ju å±€:ju è?ju æ©?ju å’€:ju çŸ?ju ä¸?ju æ²?ju è?ju æ‹?ju æ?ju å·?ju å…?ju è·?ju æƒ?ju é£?ju é”?ju å‰?ju
+            æ?juan é¹?juan åœ?juan å€?juan ç»?juan å?juan çœ?juan
+            æ’?jue å†?jue è¯€:jue ç»?jue å´?jue æ?jue å€?jue çˆ?jue åš?jue
+            å†?jun å?jun è?jun é’?jun ä¿?jun éª?jun å³?jun ç«?jun éƒ?jun
+            å?ka å’?ka å–€:ka
+            å¼€:kai æ?kai å‡?kai æ¥?kai æ…?kai åˆ?kan å ?kan å‹?kan ç ?kan çœ?kan å?kan
+            åº?kang æ…?kang ç³?kang æ‰?kang æŠ?kang äº?kang ç‚?kang
+            æ‹?kao çƒ?kao é?kao å°?kao
+            ç§?ke æ£?ke é¢?ke å£?ke å’?ke å?ke æ¸?ke å…?ke åˆ?ke å®?ke è¯?ke è‚?ken å•?ken æ?ken
+            å?keng å?keng
+            ç©?kong å­?kong æ?kong æ?kong
+            å?kou æ‰?kou å¯?kou å?kou
+            æ?ku å“?ku çª?ku è‹?ku é…?ku åº?ku è£?ku
+            å¤?kua å?kua æŒ?kua è·?kua
+            å?kuai å¿?kuai ç­?kuai
+            å®?kuan æ¬?kuan
+            ç‹?kuang å†?kuang æ—?kuang çŸ?kuang æ¡?kuang ç­?kuang
+            äº?kui ç›?kui çª?kui è‘?kui å¥?kui é­?kui æ„?kui é¦?kui
+            æ»?kun æ˜?kun æ?kun å›?kun
+            æ‰?kuo é˜?kuo æ‹?kuo å»?kuo
+            æ‹?la å–?la è…?la èœ?la è¾?la å•?la
+            æ?lai è?lai èµ?lai
+            å…?lan æ‹?lan æ ?lan è“?lan å©?lan é˜?lan ç¯?lan è§?lan æ?lan ç¼?lan æ‡?lan çƒ?lan æ»?lan
+            éƒ?lang ç‹?lang å»?lang æœ?lang æµ?lang
+            æ?lao åŠ?lao ç‰?lao è€?lao ä½?lao å§?lao æ¶?lao çƒ?lao
+            ä¹?le å‹?le
+            é›?lei ç´?lei å?lei æ³?lei ç±?lei é…?lei
+            æ£?leng å†?leng æ„?leng
+            ç¦?li æ¢?li çŠ?li é»?li ç¯?li ç?li é‡?li ç¤?li æ?li é²?li åŠ?li å?li ç«?li ä¸?li åˆ?li ä¾?li å?li åŠ?li ç ?li å?li éš?li è?li æ ?li ç—?li
+            è?lian è?lian è¿?lian å¸?lian æ€?lian æ¶?lian å»?lian è„?lian æ•?lian ç»?lian ç‚?lian æ?lian é“?lian
+            è‰?liang å‡?liang æ¢?liang ç²?liang æ¢?liang é‡?liang ä¸?liang äº?liang è°?liang è¾?liang æ™?liang
+            äº?liao è¾?liao ç–?liao æ–?liao åƒ?liao æ’?liao äº?liao å»?liao
+            åˆ?lie è£?lie çƒ?lie åŠ?lie çŒ?lie
+            æ?lin ä¸?lin é‚?lin æ·?lin å‡?lin å?lin è”?lin
+            ç?ling é“?ling é›?ling é¾?ling é™?ling é¢?ling ä»?ling å?ling å²?ling ç¿?ling
+            ç•?liu æµ?liu ç¡?liu æŸ?liu å…?liu æº?liu
+            é¾?long ç¬?long éš?long çª?long æ‹?long é™?long
+            æ¥?lou æ¼?lou éœ?lou
+            å?lu èŠ?lu åº?lu ç‚?lu é²?lu é¹?lu ç¢?lu è·?lu éœ?lu å½?lu é™?lu æˆ?lu é¹?lu
+            é©?lv æ—?lv å±?lv å?lv é“?lv ç»?lv å¾?lv ç?lv æ»?lv
+            ä¹?luan å?luan æ?lue
+            ç•?lue
+            è½?lun è®?lun ä¼?lun
+            è?luo ç½?luo è?luo é€?luo é”?luo è?luo è£?luo ç»?luo éª?luo
+            å¦?ma éº?ma é©?ma ç ?ma ç?ma éª?ma å?ma å˜?ma
+            åŸ?mai ä¹?mai éº?mai å?mai è¿?mai è„?mai
+            ç?man é¦?man æ»?man è›?man æ¼?man æ…?man æ›?man
+            å¿?mang èŠ?mang ç›?mang èŒ?mang
+            çŒ?mao æ¯?mao çŸ?mao èŒ?mao é”?mao å?mao å†?mao è²?mao è´?mao å¸?mao
+            ä¹?me æ²?mei çœ?mei æ¢?mei åª?mei ç…?mei éœ?mei ç¾?mei é•?mei å¦?mei æ˜?mei åª?mei å¯?mei
+            é—?men é—?men ä»?men
+            è’?meng çŒ?meng è’?meng é”?meng æ¢?meng å­?meng
+            çœ?mi è¿?mi è°?mi ç±?mi å¯?mi ç§?mi èœ?mi è§?mi å®?mi
+            ç»?mian æ£?mian å…?mian é?mian è‹?miao æ?miao ç§?miao å–?miao åº?miao å¦?miao è”?miao
+            ç?mie æ°?min çš?min æŠ?min é—?min
+            æ˜?ming å?ming å‘?ming é¸?ming é“?ming å†?ming
+            æ‘?mo æ¨?mo è†?mo é­?mo æŠ?mo æœ?mo è?mo å¢?mo é»?mo æ¼?mo æ²?mo é™?mo
+            è°?mou æŸ?mou
+            æ¯?mu äº?mu ç‰?mu å¢?mu æš?mu å¹?mu æ…?mu æœ?mu ç›?mu ç©?mu ç‰?mu æ²?mu
+            æ‹?na å“?na é‚?na çº?na å¨?na
+            ä¹?nai å¥?nai è€?nai ä¹?nai
+            ç”?nan å?nan éš?nan
+            å›?nang
+            æŒ?nao è„?nao é—?nao æ?nao
+            å‘?ne
+            å†?nei å«?nen
+            èƒ?neng
+            å¦?ni æ³?ni å°?ni ä½?ni é€?ni æ‹?ni æ˜?ni å€?ni
+            å¹?nian å¿?nian ç²?nian æ?nian
+            å¨?niang é…?niang
+            é¸?niao å°?niao
+            æ?nie è?nie å­?nie
+            æ‚?nin
+            å®?ning å‡?ning æ‹?ning æŸ?ning
+            ç‰?niu æ‰?niu çº?niu
+            å†?nong æµ?nong å¼?nong
+            å¥?nu åŠ?nu æ€?nu
+            å¥?nv æš?nuan
+            è™?nue
+            æŒ?nuo è¯?nuo
+            å“?o
+            æ¬?ou é¸?ou å?ou è—?ou å‘?ou
+            æ‰?pu é“?pu ä»?pu è’?pu è‘?pu æ™?pu æµ?pu è°?pu æ›?pu ç€?pu
+            æœ?qi ä¸?qi å¦?qi æ¬?qi æ¼?qi é½?qi å¥?qi ç¥?qi éª?qi æ—?qi ä¼?qi å?qi èµ?qi å™?qi æ°?qi å¼?qi æ±?qi æ³?qi å¥?qi ç ?qi è¿?qi
+            æ?qia æ?qia å?qian ç‰?qian é“?qian è°?qian ç­?qian è¿?qian ä¹?qian æ½?qian å‰?qian é’?qian é’?qian æµ?qian æ¬?qian æ­?qian åµ?qian
+            æ?qiang è…?qiang å¼?qiang å¢?qiang æŠ?qiang é”?qiang
+            æ‚?qiao æ¡?qiao ç?qiao å·?qiao ä¿?qiao å£?qiao ç¿?qiao åˆ?qie èŒ?qie ä¸?qie æ€?qie çª?qie
+            äº?qin é’?qin ä¾?qin ç?qin èŠ?qin ç§?qin å‹?qin æ“?qin å¯?qin
+            é?qing è½?qing æ°?qing å€?qing æ¸?qing æ™?qing æ°?qing æƒ?qing é¡?qing è¯?qing åº?qing äº?qing
+            ç©?qiong ç?qiong
+            ç§?qiu ä¸?qiu æ±?qiu ç?qiu å›?qiu æ³?qiu
+            åŒ?qu æ›?qu é©?qu å±?qu èº?qu è¶?qu æ¸?qu å?qu å?qu å¨?qu è¶?qu
+            åœ?quan å…?quan æ?quan æ³?quan æ‹?quan ç—?quan åŠ?quan åˆ?quan
+            ç¼?que ç˜?que å?que ç¡?que é›€:que é¹?que
+            è£?qun ç¾?qun
+            ç„?ran ç‡?ran æŸ?ran
+            åš?rang è®?rang å£?rang
+            ç»?rao æ‰?rao
+            æƒ?re çƒ?re
+            äº?ren ä»?ren å¿?ren åˆ?ren è®?ren ä»?ren å¦?ren ç”?ren
+            æ‰?reng ä»?reng
+            æ—?ri
+            è?rong å®?rong è?rong ç†?rong æº?rong ç»?rong å†?rong
+            æŸ?rou è‚?rou æ?rou
+            å¦?ru èŒ?ru å„?ru å­?ru è¾?ru ä¹?ru å…?ru è¤?ru
+            è½?ruan
+            ç‘?rui é”?rui
+            é—?run æ¶?run
+            è‹?ruo å¼?ruo
+            æ’?sa é…?sa
+            èµ?sai å¡?sai
+            ä¸?san ä¼?san æ•?san
+            æ¡?sang å—?sang ä¸?sang
+            æ‰?sao éª?sao å«?sao
+            è‰?se æ¶?se ç‘?se
+            æ£?sen
+            æ€:sha æ²?sha çº?sha ç…?sha å‚?sha ç­?sha æ™?sha
+            å±?shan åˆ?shan é—?shan æ‰?shan å–?shan æ“?shan è†?shan æ±?shan
+            ä¼?shang å•?shang èµ?shang ä¸?shang å°?shang
+            çƒ?shao æ¢?shao ç¨?shao å°?shao å‹?shao é‚?shao
+            è›?she èˆ?she èˆ?she ç¤?she å°?she æ¶?she è®?she
+            ç”?shen ä¼?shen èº?shen æ·?shen ç¥?shen å®?shen å©?shen è‚?shen ç”?shen æ¸?shen æ…?shen
+            ç”?sheng å£?sheng å?sheng ç»?sheng çœ?sheng ç›?sheng å‰?sheng åœ?sheng èƒ?sheng
+            å°?shi å¤?shi å¸?shi è¯?shi è™?shi ç‹?shi æ–?shi æ¹?shi å?shi çŸ?shi æ‹?shi æ—?shi è¯?shi å®?shi é£?shi å?shi ä½?shi å§?shi é©?shi å£?shi æ°?shi ä¸?shi å¸?shi ç¤?shi å¼?shi äº?shi åŠ?shi æ˜?shi é€?shi å®?shi é‡?shi è¯?shi è§?shi èª?shi é€?shi å™?shi
+            æ”?shou æ‰?shou å®?shou é¦?shou å¯?shou å?shou ç‹?shou æ?shou å”?shou å…?shou ç˜?shou ä¹?shu æ¢?shu èˆ?shu ç–?shu è¾?shu è”?shu å?shu æ·?shu æ?shu æ®?shu æŠ?shu æ·?shu ç†?shu æš?shu æ›?shu é¼?shu è–?shu å±?shu æœ?shu è¿?shu æ ?shu æ?shu æ•?shu å¢?shu
+            åˆ?shua
+            æ‘?shuai ç”?shuai å¸?shuai è¡?shuai
+            æ‹?shuan æ ?shuan
+            å?shuang éœ?shuang çˆ?shuang
+            æ°?shui è°?shui ç?shui ç¨?shui
+            é¡?shun ç?shun èˆ?shun
+            è¯?shuo ç¡?shuo
+            ä¸?si å?si ç§?si æ€?si æ–?si æ’?si æ­?si å›?si å¯?si ä¼?si é¥?si å—?si
+            æ?song å®?song é€?song é¢?song è¯?song
+            æ?sou
+            é€?su ä¿?su ç´?su å®?su è¯?su è‚?su å¡?su ç¼?su è‹?su é…?su
+            é…?suan è’?suan ç®?suan
+            è™?sui éš?sui å²?sui ç¢?sui ç©?sui éš?sui é?sui
+            å­?sun æ?sun ç¬?sun è?sun
+            ç¼?suo æ‰€:suo ç´?suo é”?suo ç´?suo
+            ä»?ta å¥?ta å®?ta å¡?ta è¸?ta ç?ta
+            å?tai æŠ?tai å¤?tai æ€?tai æ³?tai èƒ?tai
+            è´?tan æ‘?tan æ»?tan è°?tan å?tan æ¯?tan å?tan ç‚?tan æ?tan å?tan ç¢?tan
+            æ±?tang å”?tang ç³?tang å¡?tang å ?tang è†?tang èº?tang æ·?tang è¶?tang çƒ?tang
+            æ?tao æ¡?tao é€?tao é™?tao è®?tao å¥?tao
+            ç‰?te
+            ç–?teng è…?teng
+            æ¢?ti è¸?ti æ?ti é¢?ti ä½?ti æ›?ti å‰?ti æ¶?ti
+            å¤?tian ç”?tian ç”?tian å¡?tian æ·?tian
+            æŒ?tiao æ?tiao è·?tiao è°?tiao
+            è´?tie é“?tie å¸?tie
+            å?ting å?ting äº?ting åº?ting å?ting æŒ?ting
+            é€?tong å?tong é“?tong æ¡?tong ç«?tong æ¡?tong ç»?tong ç—?tong
+            å?tou å¤?tou æŠ?tou é€?tou
+            çª?tu å›?tu å¾?tu é€?tu æ¶?tu åœ?tu å?tu å…?tu
+            å›?tuan
+            æ?tui è…?tui é€€:tui è¤?tui
+            å?tun å±?tun
+            æ‹?tuo æ‰?tuo é¸?tuo å¦?tuo æ¤?tuo
+            æŒ?wa å¨?wa ç“?wa è¢?wa
+            æ­?wai å¤?wai
+            å¼?wan æ¹?wan ä¸?wan å®?wan ç?wan é¡?wan æŒ?wan æ™?wan ç¢?wan ä¸?wan è…?wan
+            ç?wang ç½?wang å¾€:wang æ—?wang æœ?wang å¿?wang å¦?wang
+            å¨?wei å¾?wei å·?wei å?wei éŸ?wei è¿?wei å›?wei æ¡?wei å”?wei æƒ?wei ç»?wei ä¼?wei ä¼?wei å°?wei çº?wei å§?wei å?wei æœ?wei ä½?wei å‘?wei ç•?wei èƒ?wei å–?wei è°?wei æ…?wei é­?wei
+            æ¸?wen æ–?wen çº?wen é—?wen ç¨?wen é—?wen å?wen ç˜?wen
+            ç¿?weng ç“?weng
+            çª?wo æˆ?wo æ?wo å?wo æ²?wo
+            ä¹?wu æ±?wu å·?wu å±?wu æ—?wu æ¯?wu å?wu äº?wu å?wu æ­?wu èˆ?wu åŠ?wu ç‰?wu è¯?wu æ‚?wu é›?wu
+            å¤?xi è¥?xi å?xi å¸?xi æ?xi æ‚?xi ç‰?xi æƒ?xi ç¨€:xi æº?xi ç†?xi ç†?xi è†?xi ä¹?xi å¸?xi è¢?xi å–?xi æ´?xi ç³?xi ç»?xi æˆ?xi
+            ç?xia ä¾?xia ç‹?xia ä¸?xia å¤?xia å?xia
+            å…?xian æ€:xian é²?xian é—?xian å¼?xian å’?xian è´?xian è¡?xian å«?xian æ˜?xian é™?xian å?xian ç?xian çº?xian é™?xian å®?xian çŒ?xian é™?xian é¦?xian ç¾?xian
+            ç›?xiang é¦?xiang ä¹?xiang ç®?xiang å?xiang æ¹?xiang è¥?xiang é•?xiang è¯?xiang äº?xiang å“?xiang æƒ?xiang å?xiang è±?xiang åƒ?xiang é¡?xiang å·?xiang æ©?xiang
+            æ¶?xiao é”€:xiao å®?xiao éœ?xiao åš?xiao æ™?xiao å°?xiao å­?xiao æ ?xiao ç¬?xiao æ•?xiao å•?xiao è‚?xiao
+            äº?xie æ­?xie é?xie å?xie æ–?xie æ?xie å†?xie æ³?xie å?xie è°?xie æ³?xie èŸ?xie
+            å¿?xin è¾?xin æ¬?xin æ–?xin è–?xin ä¿?xin
+            æ˜?xing è…?xing åˆ?xing è¡?xing å½?xing å?xing é†?xing å…?xing å¹?xing æ€?xing å§?xing æ?xing
+            å…?xiong èƒ?xiong é›?xiong ç†?xiong
+            ä¿?xiu ä¼?xiu ç¾?xiu æœ?xiu ç§€:xiu ç»?xiu é”?xiu å—?xiu
+            è™?xu éœ€:xu é¡?xu è®?xu åº?xu å?xu ç»?xu ç»?xu è“?xu ç•?xu å©?xu
+            å®?xuan è½?xuan å–?xuan æ‚?xuan æ—?xuan ç?xuan é€?xuan çœ?xuan ç»?xuan
+            å‰?xue ç©?xue å­?xue é›?xue è¡€:xue
+            å¯?xun å·?xun è¯?xun å¾?xun è®?xun è®?xun è¿?xun
+            ä¸?ya å?ya é¸?ya é¸?ya ç‰?ya èŠ?ya å´?ya æ¶?ya è¡?ya å“?ya äº?ya è®?ya
+            å’?yan çƒ?yan æ·?yan ç›?yan ä¸?yan è¨€:yan é¢?yan ç‚?yan æ²?yan ç ?yan çœ?yan è¡?yan æ?yan å?yan è‰?yan éª?yan é›?yan ç‡?yan å’?yan å®?yan
+            å¤?yang ç§?yang æ‰?yang ç¾?yang é˜?yang æ?yang ä»?yang å…?yang æ ?yang æ¼?yang
+            é‚€:yao è…?yao å¦?yao æ‘?yao é?yao çª?yao è°?yao å’?yao è?yao è¦?yao é’?yao è€€:yao
+            çˆ?ye ä¹?ye é‡?ye ä¸?ye å?ye é¡?ye å¤?ye æ¶?ye è…?ye
+            ä¸€:yi è¡?yi åŒ?yi ä¾?yi ä¼?yi ä»?yi å®?yi å§?yi é?yi ç§?yi ç–?yi ä¹?yi å·?yi ä»?yi èš?yi æ¤?yi ä¹?yi äº?yi å¿?yi è‰?yi è®?yi è¯?yi å¼?yi å½?yi æŠ?yi æ˜?yi ç–?yi ç›?yi æº?yi æ„?yi æ¯?yi å¿?yi ç¿?yi
+            å›?yin é˜?yin éŸ?yin é“?yin æ·?yin é¥?yin å°?yin éš?yin å?yin
+            åº?ying è‹?ying æ¨?ying é¹?ying è¿?ying ç›?ying è?ying èµ?ying å½?ying æ˜?ying ç¡?ying
+            å“?yo
+            æ‹?yong æ°?yong å‹?yong æ³?yong æ¶?yong ç”?yong ä½?yong
+            ä¼?you å¿?you å¹?you å°?you ç”?you çŠ?you æ²?you é‚?you æ¸?you å?you æœ?you å?you ä½?you å¹?you è¯?you å?you
+            äº?yu ä½?yu é±?yu å¨?yu æ¸?yu é€?yu æ„?yu æ¦?yu ä¸?yu äº?yu ç¾?yu é›?yu è¯?yu ç?yu èŠ?yu è‚?yu éƒ?yu æµ?yu é¢?yu åŸ?yu æ¬?yu é?yu å¾?yu å¯?yu è£?yu èª?yu é©?yu
+            å†?yuan æ¸?yuan å…?yuan å›?yuan å?yuan åœ?yuan æ?yuan ç¼?yuan æº?yuan è¿?yuan é™?yuan æ„?yuan æ€?yuan
+            æ›?yue çº?yue æœ?yue é˜?yue æ‚?yue è¶?yue è·?yue ä¹?yue
+            æ™?yun äº?yun åŒ€:yun å…?yun è¿?yun é…?yun å­?yun éŸ?yun
+            æ?za ç ?za
+            ç?zai æ ?zai å®?zai è½?zai åœ?zai å†?zai
+            å’?zan èµ?zan æš?zan æ”?zan
+            è„?zang è‘?zang
+            é?zao ç³?zao æ—?zao æ?zao æ¾?zao ç?zao é€?zao å™?zao ç‡?zao
+            åˆ?ze è´?ze æ‹?ze æ³?ze
+            è´?zei
+            æ€?zen
+            å¢?zeng èµ?zeng
+            æ¸?zha æ‰?zha çœ?zha ç‚?zha è¯?zha
+            æ‘?zhai çª?zhai å€?zhai å¯?zhai
+            æ²?zhan ç²?zhan å±?zhan å?zhan æˆ?zhan ç«?zhan ç»?zhan
+            å¼?zhang ç«?zhang æ?zhang ä¸?zhang æ?zhang è´?zhang éš?zhang èƒ€:zhang å½?zhang
+            æœ?zhao æ‰?zhao ç…?zhao ç½?zhao å…?zhao è‚?zhao
+            æŠ?zhe é?zhe è€?zhe è¿?zhe æµ?zhe
+            é’?zhen ä¾?zhen çœ?zhen è¯?zhen éœ?zhen æŒ?zhen é•?zhen é˜?zhen
+            è’?zheng äº?zheng å¾?zheng ç?zheng æ‹?zheng æ•?zheng æ­?zheng è¯?zheng æ”?zheng ç—?zheng éƒ?zheng
+            ä¹?zhi æ”?zhi æ±?zhi çŸ?zhi ç»?zhi è„?zhi èœ?zhi æ‰?zhi ç›?zhi ä¾?zhi å€?zhi è?zhi æ¤?zhi æ®?zhi æ­?zhi å€:zhi æŒ?zhi è¶?zhi å?zhi æ—?zhi è‡?zhi å¿?zhi åˆ?zhi è´?zhi æ²?zhi æ»?zhi è‡?zhi æ™?zhi ç½?zhi ç§?zhi ç—?zhi
+            ä¸?zhong å¿?zhong é’?zhong ç»?zhong è‚?zhong ç§?zhong é‡?zhong ä¼?zhong
+            å‘?zhou ç²?zhou æ´?zhou è½?zhou è‚?zhou çš?zhou å®?zhou æ˜?zhou
+            æœ?zhu ç?zhu è¯?zhu çŒ?zhu ç«?zhu çƒ?zhu ä¸?zhu ç…?zhu å˜?zhu ä½?zhu æ³?zui åŠ?zhu ç­?zhu é©?zhu æŸ?zhu è›€:zhu ç¥?zhu è‘?zhu é“?zhu
+            æŠ?zhua
+            æ‹?zhuai
+            ä¸?zhuan ç ?zhuan è½?zhuan èµ?zhuan æ’?zhuan
+            åº?zhuang æ¡?zhuang è£?zhuang å£?zhuang æ’?zhuang çŠ?zhuang
+            è¿?zhui å‡?zhun
+            æ?zhuo å?zhuo ç€:zhuo ç?zhuo
+            å­?zi å­?zi è‡?zi ç´?zi å­?zi ç±?zi æ¸?zi
+            å®?zong ç»?zong æ€?zong çº?zong æ£?zong
+            èµ?zou å¥?zou æ?zou
+            ç§?zu è¶?zu å?zu æ—?zu é˜?zu ç»?zu ç¥?zu è¯?zu
+            å˜?zui æœ€:zui ç½?zui é†?zui
+            å°?zun é?zun
+            æ˜?zuo ä½?zuo å?zuo åº?zuo å?zuo
+        """.trimIndent()
+
+        val map = mutableMapOf<Char, String>()
+        for (line in data.lines()) {
+            val trimmed = line.trim()
+            if (trimmed.isEmpty()) continue
+            val entries = trimmed.split("\\s+".toRegex())
+            for (entry in entries) {
+                val colonIndex = entry.indexOf(':')
+                if (colonIndex > 0) {
+                    val chStr = entry.substring(0, colonIndex)
+                    val py = entry.substring(colonIndex + 1)
+                    if (chStr.isNotEmpty() && py.isNotEmpty()) {
+                        val ch = chStr[0]
+                        if (!map.containsKey(ch)) {
+                            map[ch] = py
+                        }
+                    }
+                }
+            }
+        }
+        return map
+    }
+}

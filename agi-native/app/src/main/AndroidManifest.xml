@@ -57,7 +57,7 @@
     </queries>
 
     <application
-        android:name=".AGIApplication"
+        android:name=".frankenAIApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -66,7 +66,7 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:largeHeap="true"
         android:requestLegacyExternalStorage="true"
-        android:theme="@style/Theme.AGI">
+        android:theme="@style/Theme.frankenAI">
 
         <uses-native-library android:name="libvndksupport.so" android:required="false"/>
         <uses-native-library android:name="libOpenCL.so" android:required="false"/>
@@ -87,12 +87,12 @@
         </activity>
 
         <service
-            android:name=".service.AGIForegroundService"
+            android:name=".service.frankenAIForegroundService"
             android:exported="false"
             android:foregroundServiceType="dataSync|specialUse" />
 
         <service
-            android:name=".agent.accessibility.AGIAccessibilityService"
+            android:name=".agent.accessibility.frankenAIAccessibilityService"
             android:label="@string/accessibility_service_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
             android:exported="false">
@@ -115,7 +115,7 @@
             android:foregroundServiceType="microphone" />
 
         <service
-            android:name=".service.AGINotificationListenerService"
+            android:name=".service.frankenAINotificationListenerService"
             android:label="@string/notification_listener_service"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
             android:exported="true">

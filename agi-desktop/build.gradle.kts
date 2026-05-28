@@ -5,7 +5,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization") version "2.1.21"
 }
 
-group = "ai.agi"
+group = "ai.frankenai"
 version = "1.0.0"
 
 repositories {
@@ -30,7 +30,7 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "ai.agi.desktop.MainKt"
+        mainClass = "ai.frankenai.desktop.MainKt"
 
         nativeDistributions {
             targetFormats(
@@ -38,11 +38,11 @@ compose.desktop {
                 org.jetbrains.compose.desktop.application.dsl.TargetFormat.AppImage
             )
 
-            packageName = "AGI"
+            packageName = "frankenAI"
             packageVersion = version.toString()
 
             windows {
-                menuGroup = "AGI"
+                menuGroup = "frankenAI"
                 upgradeUuid = "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
                 dirChooser = true
                 perUserInstall = true
@@ -75,7 +75,7 @@ val createDistribution by tasks.registering {
     description = "Create a distributable directory with all dependencies"
 
     doLast {
-        val distDir = file("dist/AGI")
+        val distDir = file("dist/frankenAI")
         val libDir = File(distDir, "lib")
         libDir.mkdirs()
 
@@ -87,7 +87,7 @@ val createDistribution by tasks.registering {
         val appJar = tasks.jar.get().archiveFile.get().asFile
         appJar.copyTo(File(libDir, appJar.name), overwrite = true)
 
-        File(distDir, "AGI.bat").writeText("""@echo off
+        File(distDir, "frankenAI.bat").writeText("""@echo off
 setlocal
 
 set "APP_HOME=%~dp0"
@@ -100,12 +100,12 @@ if %ERRORLEVEL% EQU 0 (
     set "JAVA_CMD=%JAVA_HOME%\bin\java.exe"
 )
 
-"%JAVA_CMD%" -Xmx2G -Dfile.encoding=UTF-8 -cp "%APP_HOME%lib\*" ai.agi.desktop.MainKt
+"%JAVA_CMD%" -Xmx2G -Dfile.encoding=UTF-8 -cp "%APP_HOME%lib\*" ai.frankenai.desktop.MainKt
 
 endlocal
 """)
 
-        File(distDir, "AGI.sh").writeText("""#!/bin/bash
+        File(distDir, "frankenAI.sh").writeText("""#!/bin/bash
 APP_HOME="${'$'}(cd "${'$'}(dirname "${'$'}0")" && pwd)"
 
 if command -v java &> /dev/null; then
@@ -115,7 +115,7 @@ else
     JAVA_CMD="${'$'}JAVA_HOME/bin/java"
 fi
 
-"${'$'}JAVA_CMD" -Xmx2G -Dfile.encoding=UTF-8 -cp "${'$'}APP_HOME/lib/*" ai.agi.desktop.MainKt
+"${'$'}JAVA_CMD" -Xmx2G -Dfile.encoding=UTF-8 -cp "${'$'}APP_HOME/lib/*" ai.frankenai.desktop.MainKt
 """)
 
         println("Distribution created at: ${distDir.absolutePath}")

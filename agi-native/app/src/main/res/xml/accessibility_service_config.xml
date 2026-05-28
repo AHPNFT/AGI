@@ -8,4 +8,4 @@
     android:canPerformGestures="true"
     android:notificationTimeout="100"
     android:description="@string/accessibility_service_label"
-    android:settingsActivity="ai.agi.nativeapp.MainActivity" />
+    android:settingsActivity="ai.frankenAI.nativeapp.MainActivity" />
