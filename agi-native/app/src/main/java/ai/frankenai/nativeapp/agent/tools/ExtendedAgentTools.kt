@@ -334,7 +334,7 @@ object ExtendedAgentTools {
             val downEvent = android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, keycode)
             val upEvent = android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, keycode)
 
-            val service = ai.frankenai.nativeapp.agent.accessibility.AGIAccessibilityService.instance
+            val service = ai.frankenai.nativeapp.agent.accessibility.FrankenAIAccessibilityService.instance
             if (service != null) {
                 service.rootInActiveWindow?.let { root ->
                     val list = java.util.ArrayList<android.view.accessibility.AccessibilityNodeInfo>()
@@ -355,7 +355,7 @@ object ExtendedAgentTools {
 
     fun takeScreenshot(context: Context): ToolResult {
         return try {
-            val service = ai.frankenai.nativeapp.agent.accessibility.AGIAccessibilityService.instance
+            val service = ai.frankenai.nativeapp.agent.accessibility.FrankenAIAccessibilityService.instance
                 ?: return ToolResult.Error("Accessibility service not enabled. Please enable it in Settings > Accessibility.")
 
             val screenState = service.screenState.value
@@ -676,7 +676,7 @@ object ExtendedAgentTools {
 
     fun getNotifications(context: Context): ToolResult {
         return try {
-            val service = ai.frankenai.nativeapp.agent.accessibility.AGIAccessibilityService.instance
+            val service = ai.frankenai.nativeapp.agent.accessibility.FrankenAIAccessibilityService.instance
                 ?: return ToolResult.Error("Accessibility service not enabled. Please enable it in Settings > Accessibility.")
             val sb = StringBuilder()
             val screenState = service.screenState.value

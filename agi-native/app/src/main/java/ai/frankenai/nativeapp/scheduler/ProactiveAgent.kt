@@ -8,7 +8,7 @@ import android.content.Intent
 import ai.frankenai.nativeapp.agent.AgentOrchestrator
 import ai.frankenai.nativeapp.agent.AgentOrchestratorManager
 import ai.frankenai.nativeapp.cognition.CognitionEngine
-import ai.frankenai.nativeapp.service.AGIForegroundService
+import ai.frankenai.nativeapp.service.FrankenAIForegroundService
 import ai.frankenai.nativeapp.util.RuntimeLogger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -159,7 +159,7 @@ class ProactiveAgentReceiver : BroadcastReceiver() {
 
     private fun deliverViaNotification(context: Context, title: String, text: String) {
         try {
-            AGIForegroundService.update(context, "frankenAI: $title", text)
+            FrankenAIForegroundService.update(context, "frankenAI: $title", text)
         } catch (e: Exception) {
             RuntimeLogger.e(TAG, "Failed to deliver notification", e)
         }

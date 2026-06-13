@@ -59,7 +59,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.map
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ai.frankenai.nativeapp.agiDataStore
-import ai.frankenai.nativeapp.agent.accessibility.AGIAccessibilityService
+import ai.frankenai.nativeapp.agent.accessibility.FrankenAIAccessibilityService
 import ai.frankenai.nativeapp.ui.theme.AGIAccent
 import ai.frankenai.nativeapp.ui.theme.AGIBackground
 import ai.frankenai.nativeapp.ui.theme.AGIPrimary
@@ -240,7 +240,7 @@ private fun BreathingOrbHome() {
 
 @Composable
 private fun StatusCards(context: android.content.Context) {
-    val isAccessibilityEnabled = AGIAccessibilityService.instance != null
+    val isAccessibilityEnabled = FrankenAIAccessibilityService.instance != null
     val hasOverlayPermission = Settings.canDrawOverlays(context)
     val pm = context.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
     val isIgnoringBattery = pm.isIgnoringBatteryOptimizations(context.packageName)

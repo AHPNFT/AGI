@@ -157,7 +157,7 @@ fun SettingsAdvancedScreen(onBack: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                "通过 ADB 无线调试，AGI 可以远程控制设备。需要填�?ADB 路径和设备地址两个数值�?,
+                "通过 ADB 无线调试，frankenAI 可以远程控制设备。需要填�?ADB 路径和设备地址两个数值�?,
                 color = AGITextSecondary,
                 fontSize = 12.sp
             )
@@ -243,7 +243,7 @@ fun SettingsAdvancedScreen(onBack: () -> Unit) {
                             it[stringPreferencesKey("adb_binary_path")] = adbPathValue
                             it[stringPreferencesKey("adb_device_address")] = adbDeviceValue
                         }
-                        Toast.makeText(context, "ADB配置已保�?, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "ADB配置已保�?, Toast.LENGTH_SHORT).show()
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -272,13 +272,13 @@ private fun AdbTutorialDialog(onDismiss: () -> Unit) {
                 Text(
                     """
 1. 在手机上打开"开发者选项"
-2. 开�?无线调试"
-3. 点击"无线调试"进入详情�?
-4. 点击"使用配对码配对设�?
-5. 记下显示的IP地址和端口号（如 192.168.1.100:12345�?
-6. 在上�?设备地址"栏填写该IP和端口号
+2. 开�?无线调试"
+3. 点击"无线调试"进入详情�?
+4. 点击"使用配对码配对设�?
+5. 记下显示的IP地址和端口号（如 192.168.1.100:12345�?
+6. 在上�?设备地址"栏填写该IP和端口号
 
-注意：ADB路径通常留空即可，系统会使用默认的ADB�?
+注意：ADB路径通常留空即可，系统会使用默认的ADB�?
                     """.trimIndent(),
                     fontSize = 14.sp,
                     color = AGITextSecondary
@@ -287,7 +287,7 @@ private fun AdbTutorialDialog(onDismiss: () -> Unit) {
         },
         confirmButton = {
             androidx.compose.material3.TextButton(onClick = onDismiss) {
-                Text("知道�?)
+                Text("知道�?)
             }
         }
     )

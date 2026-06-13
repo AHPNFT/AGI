@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class AGIAccessibilityService : AccessibilityService() {
+class FrankenAIAccessibilityService : AccessibilityService() {
 
     private val _screenState = MutableStateFlow<ScreenState?>(null)
     val screenState: StateFlow<ScreenState?> = _screenState.asStateFlow()
@@ -173,10 +173,10 @@ class AGIAccessibilityService : AccessibilityService() {
     }
 
     companion object {
-        private const val TAG = "AGIAccessibility"
+        private const val TAG = "FrankenAIAccessibility"
 
         @Volatile
-        var instance: AGIAccessibilityService? = null
+        var instance: FrankenAIAccessibilityService? = null
             private set
     }
 }

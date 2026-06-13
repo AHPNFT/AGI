@@ -1,0 +1,35 @@
+# Build outputs
+bin/
+build/
+out/
+*.class
+*.jar
+*.war
+*.ear
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+
+# Gradle
+.gradle/
+gradle-app.setting
+!gradle-wrapper.jar
+
+# Kotlin
+*.kotlin_module
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Compose Desktop
+.compose/

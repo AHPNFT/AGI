@@ -16,7 +16,7 @@ import ai.frankenai.nativeapp.channel.plugins.ChannelPlugin
 import ai.frankenai.nativeapp.channel.plugins.ChannelPluginRegistry
 import ai.frankenai.nativeapp.plugin.PluginRegistry
 import ai.frankenai.nativeapp.skills.Skill
-import ai.frankenai.nativeapp.skills.AGISkillManager
+import ai.frankenai.nativeapp.skills.FrankenAISkillManager
 import ai.frankenai.nativeapp.hooks.HookManager
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -201,7 +201,7 @@ fun PluginCard(plugin: ai.frankenai.nativeapp.plugin.Plugin) {
 fun SkillsTab() {
     val context = androidx.compose.ui.platform.LocalContext.current
     val skills = remember { mutableStateListOf<Skill>() }
-    val skillManager = remember { AGISkillManager(context) }
+    val skillManager = remember { FrankenAISkillManager(context) }
 
     LaunchedEffect(Unit) {
         val loaded = skillManager.listSkills()

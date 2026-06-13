@@ -3,6 +3,19 @@ package ai.frankenai.desktop.agent.context
 import ai.frankenai.desktop.llm.LlmMessage
 import ai.frankenai.desktop.util.RuntimeLogger
 
+/**
+ * Context window manager that compresses conversation history to fit within LLM token limits.
+ *
+ * Employs a summary-based compression strategy:
+ * 1. Protects the first N and last N messages (system prompt + recent context)
+ * 2. Summarizes the middle portion using the LLM itself
+ * 3. Truncates tool results exceeding [MAX_TOOL_RESULT_CHARS]
+ *
+ * The compressor is model-aware: [updateModelContextLength] adjusts thresholds
+ * based on the active model's context window size.
+ *
+ * Falls back to a naive truncation strategy if the LLM is unavailable for summarization.
+ */
 class ContextCompressor {
 
     companion object {

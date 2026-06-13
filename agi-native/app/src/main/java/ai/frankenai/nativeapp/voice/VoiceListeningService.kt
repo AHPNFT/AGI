@@ -156,7 +156,7 @@ class VoiceListeningService : Service() {
     }
 
     private fun restartDetection() {
-        RuntimeLogger.i(TAG, "[restartDetection] 重新启动检测循�? 旧generation=$detectionGeneration")
+        RuntimeLogger.i(TAG, "[restartDetection] 重新启动检测循�? 旧generation=$detectionGeneration")
         detectionGeneration++
         val currentGen = detectionGeneration
         RuntimeLogger.i(TAG, "[restartDetection] 新generation=$currentGen")
@@ -202,7 +202,7 @@ class VoiceListeningService : Service() {
             val wakeWordKey = stringPreferencesKey("wake_word")
             val rawValue = dataStore.data.map { it[wakeWordKey] ?: "Hi,frankenAI" }.first()
             wakeWord = rawValue.trim()
-            RuntimeLogger.i(TAG, "[唤醒词] DataStore原始�? '$rawValue', trim�? '$wakeWord', 长度=${wakeWord.length}, chars=${wakeWord.map { "${it.code}" }.joinToString(",")}")
+            RuntimeLogger.i(TAG, "[唤醒词] DataStore原始�? '$rawValue', trim�? '$wakeWord', 长度=${wakeWord.length}, chars=${wakeWord.map { "${it.code}" }.joinToString(",")}")
         } catch (e: Exception) {
             RuntimeLogger.e(TAG, "[唤醒词] 加载失败", e)
             wakeWord = ""
@@ -246,7 +246,7 @@ class VoiceListeningService : Service() {
         scope = serviceScope
         _serviceState.value = VoiceServiceState.STARTING
 
-        if (ai.frankenai.nativeapp.AGIApplication.isAppInForeground()) {
+        if (ai.frankenai.nativeapp.FrankenAIApplication.isAppInForeground()) {
             isPaused = true
             RuntimeLogger.i(TAG, "App is in foreground, starting in paused mode")
         } else {
@@ -317,7 +317,7 @@ class VoiceListeningService : Service() {
         } catch (_: Exception) {}
     }
 
-    private fun createNotification(statusText: String = "准备�?.."): Notification {
+    private fun createNotification(statusText: String = "准备�?.."): Notification {
         val intent = Intent(this, MainActivity::class.java)
         val pendingIntent = PendingIntent.getActivity(
             this, 0, intent,
@@ -411,7 +411,7 @@ class VoiceListeningService : Service() {
             isDetectionLoopRunning = true
             try {
                 if (!VoiceEngineManager.isEngineReady.value) {
-                    RuntimeLogger.i(TAG, "[检测循环] 等待VoiceEngineManager初始�?..")
+                    RuntimeLogger.i(TAG, "[检测循环] 等待VoiceEngineManager初始�?..")
                     var waitCount = 0
                     while (!VoiceEngineManager.isEngineReady.value && waitCount < 30) {
                         delay(1000)
@@ -444,37 +444,37 @@ class VoiceListeningService : Service() {
                     }
                 }
 
-                RuntimeLogger.i(TAG, "[检测循环] 开始运�? generation=$myGeneration")
-                updateNotification("准备�?..")
+                RuntimeLogger.i(TAG, "[检测循环] 开始运�? generation=$myGeneration")
+                updateNotification("准备�?..")
 
                 while (serviceScope.isActive) {
                     if (myGeneration != detectionGeneration) {
-                        RuntimeLogger.i(TAG, "[检测循环] generation已过�?my=$myGeneration, current=$detectionGeneration)，退出循�?)
+                        RuntimeLogger.i(TAG, "[检测循环] generation已过�?my=$myGeneration, current=$detectionGeneration)，退出循�?)
                         break
                     }
 
                     if (isPaused) {
                         detector.stopDetection()
                         ai.frankenai.nativeapp.overlay.FloatingBallService.setListeningState(false)
-                        updateNotification("已暂�?)
+                        updateNotification("已暂�?)
                         RuntimeLogger.i(TAG, "[检测循环] 已暂停，等待恢复...")
                         while (isPaused && serviceScope.isActive) {
                             if (myGeneration != detectionGeneration) {
-                                RuntimeLogger.i(TAG, "[检测循环] 暂停中generation已过期，退�?)
+                                RuntimeLogger.i(TAG, "[检测循环] 暂停中generation已过期，退�?)
                                 break
                             }
                             delay(200)
                         }
                         if (myGeneration != detectionGeneration) break
                         if (!serviceScope.isActive) break
-                        RuntimeLogger.i(TAG, "[检测循环] 已恢复，重新开始检�?)
+                        RuntimeLogger.i(TAG, "[检测循环] 已恢复，重新开始检�?)
 
                         detector.release()
                         val newDetector = WakeWordDetector(applicationContext)
                         newDetector.setWakeWord(wakeWord)
                         val initOk = newDetector.initialize()
                         if (!initOk) {
-                            RuntimeLogger.e(TAG, "[检测循环] 恢复后WakeWordDetector初始化失�?)
+                            RuntimeLogger.e(TAG, "[检测循环] 恢复后WakeWordDetector初始化失�?)
                             delay(3000)
                             continue
                         }
@@ -505,7 +505,7 @@ class VoiceListeningService : Service() {
                     if (!started) {
                         RuntimeLogger.w(TAG, "WakeWordDetector start failed, retrying in 5s...")
                         ai.frankenai.nativeapp.overlay.FloatingBallService.setListeningState(false)
-                        updateNotification("检测启动失败，重试�?..")
+                        updateNotification("检测启动失败，重试�?..")
                         delay(5000)
                         continue
                     }
@@ -527,13 +527,13 @@ class VoiceListeningService : Service() {
                         while (isInContinuousMode && serviceScope.isActive) {
                             delay(500)
                         }
-                        RuntimeLogger.i(TAG, "[检测循环] 持续监听结束，重新开始检�?)
+                        RuntimeLogger.i(TAG, "[检测循环] 持续监听结束，重新开始检�?)
                         delay(500)
                         continue
                     }
 
                     if (isPaused) {
-                        RuntimeLogger.i(TAG, "[检测循环] 检测因暂停而停�?)
+                        RuntimeLogger.i(TAG, "[检测循环] 检测因暂停而停�?)
                     } else if (serviceScope.isActive) {
                         RuntimeLogger.w(TAG, "[检测循环] 异常退出，2秒后重试...")
                         delay(2000)
@@ -542,17 +542,17 @@ class VoiceListeningService : Service() {
 
                 detector.release()
             } catch (e: Exception) {
-                RuntimeLogger.e(TAG, "[检测循环] 异常退�? ${e.message}", e)
+                RuntimeLogger.e(TAG, "[检测循环] 异常退�? ${e.message}", e)
             } finally {
                 isDetectionLoopRunning = false
-                RuntimeLogger.i(TAG, "[检测循环] 已退�? generation=$myGeneration")
+                RuntimeLogger.i(TAG, "[检测循环] 已退�? generation=$myGeneration")
             }
         }
         detectionJob = job
     }
 
     private suspend fun onWakeWordDetected() {
-        RuntimeLogger.i(TAG, "[唤醒] 唤醒词检测成功！停止检测，切换到持续监听模�?)
+        RuntimeLogger.i(TAG, "[唤醒] 唤醒词检测成功！停止检测，切换到持续监听模�?)
         wakeWordTriggered = true
         wakeWordDetector?.stopDetection()
         ai.frankenai.nativeapp.overlay.FloatingBallService.setWaitingCommand()
@@ -560,11 +560,11 @@ class VoiceListeningService : Service() {
         isInContinuousMode = true
         lastVoiceActivityTime = System.currentTimeMillis()
 
-        RuntimeLogger.i(TAG, "[唤醒] 开始播�?我在'...")
+        RuntimeLogger.i(TAG, "[唤醒] 开始播�?我在'...")
         VoiceEngineManager.speak("我在")
         delay(800)
         VoiceEngineManager.stopSpeaking()
-        RuntimeLogger.i(TAG, "[唤醒] '我在'播放完毕，启动持续监�?)
+        RuntimeLogger.i(TAG, "[唤醒] '我在'播放完毕，启动持续监�?)
 
         continuousListenJob?.cancel()
         continuousListenJob = serviceScope.launch {
@@ -621,19 +621,19 @@ class VoiceListeningService : Service() {
                     VoiceEngineManager.startListening()
                 }
                 listenStartTime = System.currentTimeMillis()
-                RuntimeLogger.i(TAG, "[持续监听] startListening() 已在子协程中启动，等待语音输�?..")
+                RuntimeLogger.i(TAG, "[持续监听] startListening() 已在子协程中启动，等待语音输�?..")
 
                 while (!commandReceived && isInContinuousMode && serviceScope.isActive && !isPaused) {
                     val now = System.currentTimeMillis()
 
                     if (lastPartialTime > 0 && (now - lastPartialTime) > silenceTimeoutMs && !commandReceived) {
-                        RuntimeLogger.i(TAG, "[持续监听] 静音超时(${silenceTimeoutMs}ms)，停止当前识�?)
+                        RuntimeLogger.i(TAG, "[持续监听] 静音超时(${silenceTimeoutMs}ms)，停止当前识�?)
                         VoiceEngineManager.stopListening()
                         break
                     }
 
                     if ((now - listenStartTime) > continuousListenTimeoutMs && lastPartialTime == 0L) {
-                        RuntimeLogger.i(TAG, "[持续监听] 总超�?${continuousListenTimeoutMs}ms)无语音输�?)
+                        RuntimeLogger.i(TAG, "[持续监听] 总超�?${continuousListenTimeoutMs}ms)无语音输�?)
                         VoiceEngineManager.stopListening()
                         break
                     }
@@ -644,7 +644,7 @@ class VoiceListeningService : Service() {
                 listenJob.cancel()
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) {
-                    RuntimeLogger.i(TAG, "[持续监听] 协程被取消（正常行为�?)
+                    RuntimeLogger.i(TAG, "[持续监听] 协程被取消（正常行为�?)
                 } else {
                     RuntimeLogger.e(TAG, "[持续监听] error: ${e.message}", e)
                 }
@@ -655,7 +655,7 @@ class VoiceListeningService : Service() {
             if (commandReceived && recognizedText.isNotBlank()) {
                 processVoiceInput(recognizedText)
                 lastVoiceActivityTime = System.currentTimeMillis()
-                RuntimeLogger.i(TAG, "[持续监听] 指令处理完毕，继续监听（2分钟无新指令将回到唤醒词模式�?)
+                RuntimeLogger.i(TAG, "[持续监听] 指令处理完毕，继续监听（2分钟无新指令将回到唤醒词模式�?)
             }
 
             if (!isInContinuousMode || isPaused || !serviceScope.isActive) break
@@ -674,7 +674,7 @@ class VoiceListeningService : Service() {
 
     private suspend fun exitContinuousMode() {
         isInContinuousMode = false
-        RuntimeLogger.i(TAG, "[持续监听] 退出持续监听模式，回到唤醒词检�?)
+        RuntimeLogger.i(TAG, "[持续监听] 退出持续监听模式，回到唤醒词检�?)
     }
 
     private fun startSttLoopFallback() {
@@ -805,7 +805,7 @@ class VoiceListeningService : Service() {
                 RuntimeLogger.e(TAG, "STT fallback loop error", e)
             } finally {
                 isDetectionLoopRunning = false
-                RuntimeLogger.i(TAG, "[STT fallback] 已退�?)
+                RuntimeLogger.i(TAG, "[STT fallback] 已退�?)
             }
         }
     }
@@ -813,8 +813,8 @@ class VoiceListeningService : Service() {
     private fun stripWakeWord(text: String, wakeWord: String): String {
         if (wakeWord.isEmpty()) return text
         val stripped = text.replace(wakeWord, "", ignoreCase = true)
-            .replace(Regex("[�?、\\s]+$"), "")
-            .replace(Regex("^[�?、\\s]+"), "")
+            .replace(Regex("[�?、\\s]+$"), "")
+            .replace(Regex("^[�?、\\s]+"), "")
             .trim()
         if (stripped.isNotBlank()) return stripped
         val wakePinyin = ai.frankenai.nativeapp.util.PinyinMatcher.toPinyin(wakeWord)
@@ -823,8 +823,8 @@ class VoiceListeningService : Service() {
         if (pinyinStripped.isNotBlank()) {
             val wakeCharCount = wakeWord.filter { it.code > 127 }.length
             val remaining = text.drop(wakeCharCount)
-                .replace(Regex("[�?、\\s]+$"), "")
-                .replace(Regex("^[�?、\\s]+"), "")
+                .replace(Regex("[�?、\\s]+$"), "")
+                .replace(Regex("^[�?、\\s]+"), "")
                 .trim()
             if (remaining.isNotBlank()) return remaining
         }
@@ -838,13 +838,13 @@ class VoiceListeningService : Service() {
         } catch (_: Exception) {}
 
         try {
-            RuntimeLogger.i(TAG, "[处理] 开始处理语音输�? '$text'")
+            RuntimeLogger.i(TAG, "[处理] 开始处理语音输�? '$text'")
             emitVoiceEvent(VoiceEvent.UserMessage(text))
 
             val orchestrator = AgentOrchestratorManager.getInstance()
             if (orchestrator == null) {
                 RuntimeLogger.e(TAG, "[处理] AgentOrchestrator not ready")
-                emitVoiceEvent(VoiceEvent.AssistantMessage("语音助手未就绪，请稍后再�?))
+                emitVoiceEvent(VoiceEvent.AssistantMessage("语音助手未就绪，请稍后再�?))
                 _serviceState.value = VoiceServiceState.LISTENING
                 return
             }
@@ -873,7 +873,7 @@ class VoiceListeningService : Service() {
                         preferLocal = true
                     )
                 )
-                RuntimeLogger.i(TAG, "[处理] 配置已更�? cloudEnabled=$cloudEnabled, cloudModel=$cloudModel")
+                RuntimeLogger.i(TAG, "[处理] 配置已更�? cloudEnabled=$cloudEnabled, cloudModel=$cloudModel")
             } catch (e: Exception) {
                 RuntimeLogger.e(TAG, "[处理] 更新配置失败", e)
             }
@@ -913,7 +913,7 @@ class VoiceListeningService : Service() {
             RuntimeLogger.i(TAG, "[处理] LLM处理完毕 (工具调用=${toolCallCount}, 工具结果=${toolResultCount})")
 
             val replyText = response.toString().trim()
-            RuntimeLogger.i(TAG, "[处理] LLM回复(${replyText.length}�?: '${replyText.take(100)}'")
+            RuntimeLogger.i(TAG, "[处理] LLM回复(${replyText.length}�?: '${replyText.take(100)}'")
 
             if (replyText.isNotEmpty()) {
                 emitVoiceEvent(VoiceEvent.AssistantMessage(replyText))
@@ -922,7 +922,7 @@ class VoiceListeningService : Service() {
                 val autoSpeak = try {
                     applicationContext.agiDataStore.data.map { it[booleanPreferencesKey("voice_output_enabled")] ?: true }.first()
                 } catch (_: Exception) { true }
-                RuntimeLogger.i(TAG, "[处理] TTS�?{speechChunks.size}段播�? 自动朗读=$autoSpeak")
+                RuntimeLogger.i(TAG, "[处理] TTS�?{speechChunks.size}段播�? 自动朗读=$autoSpeak")
                 _serviceState.value = VoiceServiceState.SPEAKING
                 try { ai.frankenai.nativeapp.overlay.FloatingBallService.setTaskRunning(true) } catch (_: Exception) {}
                 try { ai.frankenai.nativeapp.overlay.FloatingBallService.showText(applicationContext, replyText) } catch (_: Exception) {}
@@ -940,7 +940,7 @@ class VoiceListeningService : Service() {
                 try { ai.frankenai.nativeapp.overlay.FloatingBallService.clearText(applicationContext) } catch (_: Exception) {}
             } else {
                 RuntimeLogger.w(TAG, "[处理] LLM回复为空")
-                emitVoiceEvent(VoiceEvent.AssistantMessage("抱歉，我无法处理这个请求�?))
+                emitVoiceEvent(VoiceEvent.AssistantMessage("抱歉，我无法处理这个请求�?))
             }
 
             RuntimeLogger.i(TAG, "[处理] 处理完成，恢复监听，isInContinuousMode=$isInContinuousMode")
@@ -981,11 +981,11 @@ class VoiceListeningService : Service() {
                 chunks.add(remaining)
                 break
             }
-            val cutPoint = remaining.lastIndexOf('�?, 200)
+            val cutPoint = remaining.lastIndexOf('�?, 200)
                 .takeIf { it > 100 }
                 ?: remaining.lastIndexOf('.', 200)
                     .takeIf { it > 100 }
-                ?: remaining.lastIndexOf('�?, 200)
+                ?: remaining.lastIndexOf('�?, 200)
                     .takeIf { it > 100 }
                 ?: remaining.lastIndexOf(',', 200)
                     .takeIf { it > 100 }

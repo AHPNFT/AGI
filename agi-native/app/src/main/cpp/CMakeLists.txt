@@ -29,7 +29,14 @@ if(DEFINED ANDROID_ABI)
 endif()
 
 set(LLAMA_SRC ${CMAKE_CURRENT_LIST_DIR}/../../../../llama.cpp)
-add_subdirectory(${LLAMA_SRC} build-llama)
+if(EXISTS ${LLAMA_SRC}/CMakeLists.txt)
+    message(STATUS "Building with llama.cpp from ${LLAMA_SRC}")
+    add_subdirectory(${LLAMA_SRC} build-llama)
+    set(WITH_LLAMA TRUE)
+else()
+    message(WARNING "llama.cpp source not found at ${LLAMA_SRC}, building WITHOUT local inference (will use cloud only)")
+    set(WITH_LLAMA FALSE)
+endif()
 
 add_library(${CMAKE_PROJECT_NAME} SHARED
     gguf_inference.cpp)
@@ -49,7 +56,11 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     ${LLAMA_SRC}/vendor)
 
 target_link_libraries(${CMAKE_PROJECT_NAME}
-    llama
-    llama-common
     android
     log)
+
+if(WITH_LLAMA)
+    target_link_libraries(${CMAKE_PROJECT_NAME}
+        llama
+        llama-common)
+endif()

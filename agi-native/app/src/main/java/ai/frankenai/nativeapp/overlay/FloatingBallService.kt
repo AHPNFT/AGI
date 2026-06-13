@@ -89,7 +89,7 @@ class FloatingBallService : Service() {
         createNotificationChannel()
         startForeground(NOTIFICATION_ID, buildNotification())
 
-        if (!ai.frankenai.nativeapp.AGIApplication.isAppInForeground()) {
+        if (!ai.frankenai.nativeapp.FrankenAIApplication.isAppInForeground()) {
             createFloatingView()
         }
     }
@@ -251,7 +251,7 @@ class FloatingBallService : Service() {
         layout.addView(titleView)
 
         val continuousListenBtn = TextView(this).apply {
-            text = if (ballState != FloatingBallState.DISABLED) "关闭常驻监听" else "开启常驻监�?
+            text = if (ballState != FloatingBallState.DISABLED) "关闭常驻监听" else "开启常驻监�?
             setTextColor(Color.parseColor("#4CAF50"))
             textSize = 14f
             setPadding(0, (8 * density).toInt(), 0, (8 * density).toInt())
@@ -276,10 +276,10 @@ class FloatingBallService : Service() {
 
         val stateLabel = TextView(this).apply {
             text = when (ballState) {
-                FloatingBallState.LOW_POWER_LISTENING -> "状�? 低能耗监听中"
-                FloatingBallState.WAITING_COMMAND -> "状�? 等待指令"
-                FloatingBallState.TASK_RUNNING -> "状�? 执行任务�?
-                FloatingBallState.DISABLED -> "状�? 未启�?
+                FloatingBallState.LOW_POWER_LISTENING -> "状�? 低能耗监听中"
+                FloatingBallState.WAITING_COMMAND -> "状�? 等待指令"
+                FloatingBallState.TASK_RUNNING -> "状�? 执行任务�?
+                FloatingBallState.DISABLED -> "状�? 未启�?
             }
             setTextColor(Color.parseColor("#999999"))
             textSize = 11f
@@ -466,7 +466,7 @@ class FloatingBallService : Service() {
     }
 
     fun speak(text: String) {
-        if (ai.frankenai.nativeapp.AGIApplication.isAppInForeground()) return
+        if (ai.frankenai.nativeapp.FrankenAIApplication.isAppInForeground()) return
         currentSpeechJob?.cancel()
         currentSpeechJob = scope.launch {
             ballState = FloatingBallState.TASK_RUNNING
@@ -500,7 +500,7 @@ class FloatingBallService : Service() {
     }
 
     fun setListeningState(listening: Boolean) {
-        if (ai.frankenai.nativeapp.AGIApplication.isAppInForeground()) return
+        if (ai.frankenai.nativeapp.FrankenAIApplication.isAppInForeground()) return
         if (listening) {
             ballState = FloatingBallState.LOW_POWER_LISTENING
         } else {
@@ -570,7 +570,7 @@ class FloatingBallService : Service() {
             }
         }
 
-        if (floatingView == null && !ai.frankenai.nativeapp.AGIApplication.isAppInForeground()) {
+        if (floatingView == null && !ai.frankenai.nativeapp.FrankenAIApplication.isAppInForeground()) {
             createFloatingView()
         }
         return START_STICKY
@@ -631,7 +631,7 @@ class FloatingBallService : Service() {
             if (inst != null) {
                 inst.createFloatingView()
             } else {
-                val app = ai.frankenai.nativeapp.AGIApplication.instance ?: return
+                val app = ai.frankenai.nativeapp.FrankenAIApplication.instance ?: return
                 if (!Settings.canDrawOverlays(app)) return
                 try {
                     val intent = Intent(app, FloatingBallService::class.java)
@@ -840,7 +840,7 @@ private class FloatingBallView(context: android.content.Context) : View(context)
             while (textPaint.measureText(text) > maxTextWidth && text.length > 1) {
                 text = text.dropLast(1)
             }
-            if (text != displayText) text += "�?
+            if (text != displayText) text += "�?
             val textWidth = textPaint.measureText(text)
             canvas.drawText(text, (w - textWidth) / 2f, h / 2f - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
         } else {
@@ -852,10 +852,10 @@ private class FloatingBallView(context: android.content.Context) : View(context)
                 alpha = ((0.6f + animProgress * 0.4f) * 255).toInt()
             }
             val label = when (ballState) {
-                FloatingBallState.LOW_POWER_LISTENING -> "�?
-                FloatingBallState.WAITING_COMMAND -> "�?
-                FloatingBallState.TASK_RUNNING -> "�?
-                FloatingBallState.DISABLED -> "�?
+                FloatingBallState.LOW_POWER_LISTENING -> "�?
+                FloatingBallState.WAITING_COMMAND -> "�?
+                FloatingBallState.TASK_RUNNING -> "�?
+                FloatingBallState.DISABLED -> "�?
             }
             val labelWidth = labelPaint.measureText(label)
             canvas.drawText(label, (w - labelWidth) / 2f, h / 2f - (labelPaint.descent() + labelPaint.ascent()) / 2f, labelPaint)

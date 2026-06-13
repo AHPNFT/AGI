@@ -1,6 +1,6 @@
 package ai.frankenai.nativeapp.channel
 
-import ai.frankenai.nativeapp.AGIApplication
+import ai.frankenai.nativeapp.FrankenAIApplication
 import ai.frankenai.nativeapp.agiDataStore
 import ai.frankenai.nativeapp.agent.AgentOrchestrator
 import ai.frankenai.nativeapp.agent.AgentEvent
@@ -78,7 +78,7 @@ class ChannelBotManager(private val context: Context) {
                 RuntimeLogger.i(TAG, "[通道管理] 步骤1: 停止旧机器人实例...")
                 stopBotSync(platform)
 
-                RuntimeLogger.i(TAG, "[通道管理] 步骤2: 创建机器人实�?..")
+                RuntimeLogger.i(TAG, "[通道管理] 步骤2: 创建机器人实�?..")
                 val bot = when (platform.lowercase()) {
                     "telegram" -> createTelegramBot(token)
                     "discord" -> createDiscordBot(token)
@@ -103,7 +103,7 @@ class ChannelBotManager(private val context: Context) {
                 }
 
                 if (bot is PlatformAdapter) {
-                    RuntimeLogger.i(TAG, "[通道管理] 步骤5: 注册消息路由�?..")
+                    RuntimeLogger.i(TAG, "[通道管理] 步骤5: 注册消息路由�?..")
                     messageRouter.registerAdapter(bot)
                 }
 
@@ -113,16 +113,16 @@ class ChannelBotManager(private val context: Context) {
                 RuntimeLogger.i(TAG, "[通道管理] 步骤7: 启动监听...")
                 bot.startListening()
 
-                RuntimeLogger.i(TAG, "[通道管理] 步骤8: 更新连接状�?..")
+                RuntimeLogger.i(TAG, "[通道管理] 步骤8: 更新连接状�?..")
                 updateConnectionState(platform, true, null)
                 securityAuditor.updateChannelState(platform, mapOf("isConnected" to true))
                 runSecurityAudit()
 
                 val elapsed = System.currentTimeMillis() - startTime
-                RuntimeLogger.i(TAG, "[通道管理] ===== 机器人启动成�? $platform, 耗时 ${elapsed}ms =====")
+                RuntimeLogger.i(TAG, "[通道管理] ===== 机器人启动成�? $platform, 耗时 ${elapsed}ms =====")
             } catch (e: Exception) {
                 val elapsed = System.currentTimeMillis() - startTime
-                RuntimeLogger.e(TAG, "[通道管理] ===== 启动机器人失�? $platform, 耗时 ${elapsed}ms - ${e.message} =====", e)
+                RuntimeLogger.e(TAG, "[通道管理] ===== 启动机器人失�? $platform, 耗时 ${elapsed}ms - ${e.message} =====", e)
                 updateConnectionState(platform, false, e.message)
             }
         }
@@ -134,14 +134,14 @@ class ChannelBotManager(private val context: Context) {
             bots.remove(platform)
             updateConnectionState(platform, false, null)
             securityAuditor.updateChannelState(platform, mapOf("isConnected" to false))
-            RuntimeLogger.i(TAG, "[通道管理] 机器人停止成�? $platform")
+            RuntimeLogger.i(TAG, "[通道管理] 机器人停止成�? $platform")
         } catch (e: Exception) {
-            RuntimeLogger.e(TAG, "[通道管理] 停止机器人异�? $platform - ${e.message}", e)
+            RuntimeLogger.e(TAG, "[通道管理] 停止机器人异�? $platform - ${e.message}", e)
         }
     }
 
     fun stopBot(platform: String) {
-        RuntimeLogger.i(TAG, "[通道管理] 停止机器�? platform=$platform")
+        RuntimeLogger.i(TAG, "[通道管理] 停止机器�? platform=$platform")
         scope.launch {
             stopBotSync(platform)
         }
@@ -176,7 +176,7 @@ class ChannelBotManager(private val context: Context) {
     private fun handleMessage(message: IncomingMessage) {
         val msgTime = System.currentTimeMillis()
         RuntimeLogger.i(TAG, "========================================")
-        RuntimeLogger.i(TAG, "[消息处理] ===== 收到新消�?=====")
+        RuntimeLogger.i(TAG, "[消息处理] ===== 收到新消�?=====")
         RuntimeLogger.i(TAG, "[消息处理] 时间: $msgTime")
         RuntimeLogger.i(TAG, "[消息处理] 平台: ${message.platform}")
         RuntimeLogger.i(TAG, "[消息处理] 用户: ${message.userName} (${message.userId})")
@@ -209,23 +209,23 @@ class ChannelBotManager(private val context: Context) {
             timestamp = System.currentTimeMillis()
         )
         
-        RuntimeLogger.i(TAG, "[消息处理] 步骤2: 路由消息到统一消息路由�?..")
+        RuntimeLogger.i(TAG, "[消息处理] 步骤2: 路由消息到统一消息路由�?..")
         scope.launch {
             messageRouter.routeIncomingMessage(channelMsg)
         }
         
-        RuntimeLogger.i(TAG, "[消息处理] 步骤3: 检查用户审批状�?..")
+        RuntimeLogger.i(TAG, "[消息处理] 步骤3: 检查用户审批状�?..")
         scope.launch {
             try {
                 val isApproved = pairingStore.isApproved(message.platform, message.userId)
-                RuntimeLogger.i(TAG, "[消息处理] 用户审批状�? ${message.userId} approved=$isApproved")
+                RuntimeLogger.i(TAG, "[消息处理] 用户审批状�? ${message.userId} approved=$isApproved")
 
                 if (isApproved) {
                     RuntimeLogger.i(TAG, "[消息处理] 用户已批准，准备调用AI...")
                     updateMessageCount(message.platform)
                     processMessageWithAI(message)
                 } else {
-                    RuntimeLogger.i(TAG, "[消息处理] 用户未批准，发送配对请�?..")
+                    RuntimeLogger.i(TAG, "[消息处理] 用户未批准，发送配对请�?..")
                     handleUnknownUser(message)
                 }
             } catch (e: Exception) {
@@ -235,7 +235,7 @@ class ChannelBotManager(private val context: Context) {
     }
 
     private suspend fun handleVoiceMessage(message: IncomingMessage) {
-        RuntimeLogger.i(TAG, "[语音消息处理] 开始处理语音消�? platform=${message.platform} audioUrl=${message.audioUrl.take(50)}")
+        RuntimeLogger.i(TAG, "[语音消息处理] 开始处理语音消�? platform=${message.platform} audioUrl=${message.audioUrl.take(50)}")
         
         VoiceMessageTranscriber.initialize(context)
         
@@ -267,14 +267,14 @@ class ChannelBotManager(private val context: Context) {
         val transcribedText = VoiceMessageTranscriber.transcribeAudioFile(audioPath)
         
         if (transcribedText.isNullOrBlank()) {
-            RuntimeLogger.w(TAG, "[语音消息处理] 语音转文字失�?)
+            RuntimeLogger.w(TAG, "[语音消息处理] 语音转文字失�?)
             val fallbackMsg = message.copy(
                 content = "[语音消息 - 语音转文字失败]",
                 messageType = MessageType.TEXT
             )
             routeTextMessage(fallbackMsg)
         } else {
-            RuntimeLogger.i(TAG, "[语音消息处理] 语音转文字成�? ${transcribedText.take(50)}")
+            RuntimeLogger.i(TAG, "[语音消息处理] 语音转文字成�? ${transcribedText.take(50)}")
             val voiceMsg = message.copy(
                 content = "🎤 $transcribedText",
                 messageType = MessageType.TEXT
@@ -371,12 +371,12 @@ class ChannelBotManager(private val context: Context) {
         }
         
         try {
-            RuntimeLogger.i(TAG, "[AI处理] 开始处理消�? ${message.content.take(50)}")
+            RuntimeLogger.i(TAG, "[AI处理] 开始处理消�? ${message.content.take(50)}")
             
             val orchestrator = ai.frankenai.nativeapp.agent.AgentOrchestratorManager.getInstance()
             if (orchestrator == null) {
-                RuntimeLogger.e(TAG, "[AI处理] AgentOrchestrator未就�?)
-                bot.sendMessage(message.userId, "AI 引擎未就绪，请稍后再�?, message.messageId)
+                RuntimeLogger.e(TAG, "[AI处理] AgentOrchestrator未就�?)
+                bot.sendMessage(message.userId, "AI 引擎未就绪，请稍后再�?, message.messageId)
                 return
             }
 
@@ -431,7 +431,7 @@ class ChannelBotManager(private val context: Context) {
                 .replace(Regex("<think>.*?</think>", RegexOption.DOT_MATCHES_ALL), "")
                 .trim()
             if (replyText.isNotEmpty()) {
-                RuntimeLogger.i(TAG, "[AI处理] 发送AI回复�?${message.userName}: ${replyText.take(50)}... (tokens=$tokenCount)")
+                RuntimeLogger.i(TAG, "[AI处理] 发送AI回复�?${message.userName}: ${replyText.take(50)}... (tokens=$tokenCount)")
                 bot.sendMessage(message.userId, replyText, message.messageId)
                 ai.frankenai.nativeapp.util.NotificationHelper.showReplyNotification(context, message.platform, message.userName, replyText)
                 
@@ -451,8 +451,8 @@ class ChannelBotManager(private val context: Context) {
                 )
                 messageRouter.routeIncomingMessage(botReply)
             } else {
-                RuntimeLogger.w(TAG, "[AI处理] AI回复为空，可能是纯工具调�?)
-                val defaultReply = "操作已执�?�?
+                RuntimeLogger.w(TAG, "[AI处理] AI回复为空，可能是纯工具调�?)
+                val defaultReply = "操作已执�?�?
                 bot.sendMessage(message.userId, defaultReply, message.messageId)
                 ai.frankenai.nativeapp.util.NotificationHelper.showReplyNotification(context, message.platform, message.userName, defaultReply)
                 
@@ -508,15 +508,15 @@ class ChannelBotManager(private val context: Context) {
             "telegram" -> """
                 🔐 **配对请求**
 
-                你好 $userName�?
+                你好 $userName�?
 
-                你需要获�?Bot 主人的批准才能使用此服务�?
+                你需要获�?Bot 主人的批准才能使用此服务�?
 
                 你的配对码：
                 `$code`
 
-                请将此代码发送给 Bot 主人以获得批准�?
-                此代码将�?1 小时后过期�?
+                请将此代码发送给 Bot 主人以获得批准�?
+                此代码将�?1 小时后过期�?
             """.trimIndent()
 
             "discord" -> """

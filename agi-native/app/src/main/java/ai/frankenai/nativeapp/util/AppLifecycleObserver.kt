@@ -20,7 +20,7 @@ class AppLifecycleObserver : Application.ActivityLifecycleCallbacks {
 
     private fun isContinuousListenEnabled(): Boolean {
         return try {
-            val app = ai.frankenai.nativeapp.AGIApplication.instance ?: return false
+            val app = ai.frankenai.nativeapp.FrankenAIApplication.instance ?: return false
             runBlocking {
                 app.agiDataStore.data.map { it[booleanPreferencesKey("continuous_listen_enabled")] ?: false }.first()
             }
@@ -66,7 +66,7 @@ class AppLifecycleObserver : Application.ActivityLifecycleCallbacks {
             if (listenEnabled) {
                 ai.frankenai.nativeapp.overlay.FloatingBallService.showFloatingView()
                 RuntimeLogger.i("AppLifecycle", "showFloatingView called")
-                val app = ai.frankenai.nativeapp.AGIApplication.instance
+                val app = ai.frankenai.nativeapp.FrankenAIApplication.instance
                 if (app != null) {
                     if (ai.frankenai.nativeapp.voice.VoiceListeningService.isServiceRunning()) {
                         ai.frankenai.nativeapp.voice.VoiceListeningService.resume()

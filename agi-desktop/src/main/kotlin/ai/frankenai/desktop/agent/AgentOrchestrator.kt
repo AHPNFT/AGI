@@ -2,6 +2,7 @@ package ai.frankenai.desktop.agent
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.json.jsonObject
 import ai.frankenai.desktop.llm.*
@@ -85,9 +86,14 @@ class AgentOrchestrator(
             var fullContent = ""
             var reasoningContent = ""
             var toolCalls = mutableListOf<Pair<String, String>>()
+            var generationError: String? = null
 
-            try {
-                engine.generate(messages, config, if (toolDefs.isNotEmpty()) toolDefs else null).collect { response ->
+            engine.generate(messages, config, if (toolDefs.isNotEmpty()) toolDefs else null)
+                .catch { e ->
+                    RuntimeLogger.e(TAG, "Generation error: ${e.message}")
+                    generationError = e.message ?: "Unknown error"
+                }
+                .collect { response ->
                     when (response) {
                         is LlmResponse.Text -> {
                             fullContent += response.content
@@ -99,13 +105,15 @@ class AgentOrchestrator(
                             emit(AgentEvent.ToolCalling(response.name, response.arguments))
                         }
                         is LlmResponse.Error -> {
+                            generationError = response.message
                             emit(AgentEvent.Error(response.message))
                         }
                         is LlmResponse.End -> {}
                     }
                 }
-            } catch (e: Exception) {
-                emit(AgentEvent.Error("Generation failed: ${e.message}"))
+
+            if (generationError != null) {
+                emit(AgentEvent.Error("Generation failed: $generationError"))
                 return@flow
             }
 

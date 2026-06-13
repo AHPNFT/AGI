@@ -9,7 +9,7 @@ import android.os.Looper
 import android.provider.Settings
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
-import ai.frankenai.nativeapp.agent.accessibility.AGIAccessibilityService
+import ai.frankenai.nativeapp.agent.accessibility.FrankenAIAccessibilityService
 import kotlinx.coroutines.delay
 
 enum class PermissionType(val key: String) {
@@ -40,7 +40,7 @@ object PermissionManager {
 
     fun checkPermission(context: Context, type: PermissionType): Boolean {
         return when (type) {
-            PermissionType.ACCESSIBILITY -> AGIAccessibilityService.instance != null
+            PermissionType.ACCESSIBILITY -> FrankenAIAccessibilityService.instance != null
             PermissionType.OVERLAY -> Settings.canDrawOverlays(context)
             PermissionType.BATTERY_OPTIMIZATION -> {
                 val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
@@ -102,7 +102,7 @@ object PermissionManager {
             return AutoGrantResult.AlreadyGranted
         }
 
-        val service = AGIAccessibilityService.instance
+        val service = FrankenAIAccessibilityService.instance
             ?: return AutoGrantResult.Failed("Accessibility service not enabled. Enable it first.")
 
         when (type) {
@@ -116,7 +116,7 @@ object PermissionManager {
 
     private suspend fun autoGrantAccessibility(
         context: Context,
-        service: AGIAccessibilityService
+        service: FrankenAIAccessibilityService
     ): AutoGrantResult {
         try {
             context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
@@ -143,7 +143,7 @@ object PermissionManager {
 
             delay(1500)
 
-            val toggleClicked = clickOnTextWithRetry(service, "开�?, maxRetries = 2)
+            val toggleClicked = clickOnTextWithRetry(service, "开�?, maxRetries = 2)
                 || clickOnTextWithRetry(service, "打开", maxRetries = 2)
                 || clickOnTextWithRetry(service, "ON", maxRetries = 2)
                 || clickOnTextWithRetry(service, "On", maxRetries = 2)
@@ -160,7 +160,7 @@ object PermissionManager {
             }
 
             delay(1000)
-            return if (AGIAccessibilityService.instance != null) {
+            return if (FrankenAIAccessibilityService.instance != null) {
                 goHome(context, service)
                 AutoGrantResult.Success
             } else {
@@ -173,7 +173,7 @@ object PermissionManager {
 
     private suspend fun autoGrantOverlay(
         context: Context,
-        service: AGIAccessibilityService
+        service: FrankenAIAccessibilityService
     ): AutoGrantResult {
         try {
             context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).apply {
@@ -195,7 +195,7 @@ object PermissionManager {
 
             val switchClicked = clickOnTextWithRetry(service, "允许", maxRetries = 2)
                 || clickOnTextWithRetry(service, "Allow", maxRetries = 2)
-                || clickOnTextWithRetry(service, "显示在其他应用上�?, maxRetries = 2)
+                || clickOnTextWithRetry(service, "显示在其他应用上�?, maxRetries = 2)
                 || clickOnTextWithRetry(service, "Display over other apps", maxRetries = 2)
 
             delay(1000)
@@ -212,7 +212,7 @@ object PermissionManager {
 
     private suspend fun autoGrantBattery(
         context: Context,
-        service: AGIAccessibilityService
+        service: FrankenAIAccessibilityService
     ): AutoGrantResult {
         try {
             context.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
@@ -223,7 +223,7 @@ object PermissionManager {
 
             val allowClicked = clickOnTextWithRetry(service, "允许", maxRetries = 3)
                 || clickOnTextWithRetry(service, "Allow", maxRetries = 3)
-                || clickOnTextWithRetry(service, "�?, maxRetries = 2)
+                || clickOnTextWithRetry(service, "�?, maxRetries = 2)
                 || clickOnTextWithRetry(service, "Yes", maxRetries = 2)
                 || clickOnTextWithRetry(service, "忽略", maxRetries = 2)
                 || clickOnTextWithRetry(service, "Don't optimize", maxRetries = 2)
@@ -243,7 +243,7 @@ object PermissionManager {
 
     private suspend fun autoGrantAppList(
         context: Context,
-        service: AGIAccessibilityService
+        service: FrankenAIAccessibilityService
     ): AutoGrantResult {
         try {
             context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
@@ -259,7 +259,7 @@ object PermissionManager {
                 delay(1500)
                 val appListClicked = clickOnTextWithRetry(service, "应用列表", maxRetries = 2)
                     || clickOnTextWithRetry(service, "App list", maxRetries = 2)
-                    || clickOnTextWithRetry(service, "查询全部软件�?, maxRetries = 2)
+                    || clickOnTextWithRetry(service, "查询全部软件�?, maxRetries = 2)
 
                 if (appListClicked) {
                     delay(1000)
@@ -283,7 +283,7 @@ object PermissionManager {
     }
 
     private suspend fun clickOnTextWithRetry(
-        service: AGIAccessibilityService,
+        service: FrankenAIAccessibilityService,
         text: String,
         maxRetries: Int = 3
     ): Boolean {
@@ -298,7 +298,7 @@ object PermissionManager {
     }
 
     private suspend fun clickOnToggleWithRetry(
-        service: AGIAccessibilityService,
+        service: FrankenAIAccessibilityService,
         maxRetries: Int = 3
     ): Boolean {
         val rootNode = service.rootInActiveWindow ?: return false
@@ -351,7 +351,7 @@ object PermissionManager {
         return null
     }
 
-    private fun findClickableParent(service: AGIAccessibilityService, node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+    private fun findClickableParent(service: FrankenAIAccessibilityService, node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
         var current = AccessibilityNodeInfo.obtain(node)
         while (current != null) {
             if (current.isClickable) return current
@@ -362,7 +362,7 @@ object PermissionManager {
         return null
     }
 
-    private fun goHome(context: Context, service: AGIAccessibilityService) {
+    private fun goHome(context: Context, service: FrankenAIAccessibilityService) {
         context.startActivity(Intent(Intent.ACTION_MAIN).apply {
             addCategory(Intent.CATEGORY_HOME)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

@@ -13,7 +13,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import ai.frankenai.nativeapp.agent.AgentOrchestratorManager
 import ai.frankenai.nativeapp.channel.ChannelBotManager
 import ai.frankenai.nativeapp.overlay.FloatingBallService
-import ai.frankenai.nativeapp.service.AGIForegroundService
+import ai.frankenai.nativeapp.service.FrankenAIForegroundService
 import ai.frankenai.nativeapp.util.RuntimeLogger
 import ai.frankenai.nativeapp.voice.VoiceEngineManager
 import ai.frankenai.nativeapp.voice.VoiceListeningService
@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import java.util.Locale
 
-class AGIApplication : android.app.Application() {
+class FrankenAIApplication : android.app.Application() {
 
     private var appStartTime = 0L
     val lifecycleObserver = ai.frankenai.nativeapp.util.AppLifecycleObserver()
@@ -65,33 +65,33 @@ class AGIApplication : android.app.Application() {
 
         registerActivityLifecycleCallbacks(lifecycleObserver)
         Log.i(TAG, "========================================")
-        Log.i(TAG, "应用启动开�?(PID=${android.os.Process.myPid()})")
+        Log.i(TAG, "应用启动开始 (PID=${android.os.Process.myPid()})")
         Log.i(TAG, "========================================")
 
-        _initStep.value = "初始化日志系�?.."
+        _initStep.value = "初始化日志系统..."
         val step1Time = System.currentTimeMillis()
         val loggerInitialized = ai.frankenai.nativeapp.util.RuntimeLogger.init(this)
         if (!loggerInitialized) {
-            Log.e(TAG, "工作区初始化失败，应用无法正常运�?)
+            Log.e(TAG, "工作区初始化失败，应用无法正常运行")
         }
-        Log.i(TAG, "[步骤1] RuntimeLogger 初始化完�?(${System.currentTimeMillis() - step1Time}ms)")
+        Log.i(TAG, "[步骤1] RuntimeLogger 初始化完成 (${System.currentTimeMillis() - step1Time}ms)")
 
         _initStep.value = "初始化通知服务..."
         val step2Time = System.currentTimeMillis()
         ai.frankenai.nativeapp.util.NotificationHelper.init(this)
-        Log.i(TAG, "[步骤2] NotificationHelper 初始化完�?(${System.currentTimeMillis() - step2Time}ms)")
+        Log.i(TAG, "[步骤2] NotificationHelper 初始化完成 (${System.currentTimeMillis() - step2Time}ms)")
 
         _initStep.value = "加载语言设置..."
         applySavedLanguage()
         Log.i(TAG, "[步骤3] 语言设置应用完成")
 
         _initStep.value = "启动核心服务..."
-        AGIForegroundService.start(this)
-        Log.i(TAG, "[步骤4] 前台服务启动请求已发�?)
+        FrankenAIForegroundService.start(this)
+        Log.i(TAG, "[步骤4] 前台服务启动请求已发送")
 
         ai.frankenai.nativeapp.util.WorkspaceCore.ensureCriticalExternalFilesExist()
 
-        _initStep.value = "等待配置检�?.."
+        _initStep.value = "等待配置检查..."
         _isAppReady.value = false
 
         val totalTime = System.currentTimeMillis() - appStartTime
@@ -106,13 +106,13 @@ class AGIApplication : android.app.Application() {
 
         CoroutineScope(Dispatchers.IO).launch {
             Log.i(TAG, "========================================")
-            Log.i(TAG, "延迟初始化开�?)
+            Log.i(TAG, "延迟初始化开始")
             Log.i(TAG, "========================================")
 
             _initStep.value = "分配内存资源..."
             preAllocateNativeMemory()
 
-            _initStep.value = "启动悬浮�?.."
+            _initStep.value = "启动悬浮球..."
             startFloatingBall()
 
             _initStep.value = "加载语音引擎..."
@@ -121,16 +121,16 @@ class AGIApplication : android.app.Application() {
             _initStep.value = "加载AI引擎..."
             initAgentOrchestrator()
 
-            _initStep.value = "启动工作区监�?.."
+            _initStep.value = "启动工作区监听..."
             startWorkspaceFileWatcher()
 
-            _initStep.value = "启动机器人服�?.."
+            _initStep.value = "启动机器人服务..."
             startConfiguredBots()
 
             _initStep.value = "启动语音监听..."
             startVoiceListeningService()
 
-            _initStep.value = "安装输入�?.."
+            _initStep.value = "安装输入法..."
             installBundledAdbKeyboard()
 
             startMonitoringInitComplete()
@@ -196,13 +196,13 @@ class AGIApplication : android.app.Application() {
         RuntimeLogger.i(TAG, "[语音引擎] 开始初始化...")
         CoroutineScope(Dispatchers.IO).launch {
             val startTime = System.currentTimeMillis()
-            RuntimeLogger.i(TAG, "[语音引擎] 协程开始执�?)
+            RuntimeLogger.i(TAG, "[语音引擎] 协程开始执行")
             try {
-                VoiceEngineManager.initialize(this@AGIApplication)
+                VoiceEngineManager.initialize(this@FrankenAIApplication)
                 val elapsed = System.currentTimeMillis() - startTime
                 RuntimeLogger.i(TAG, "[语音引擎] 初始化完成，耗时: ${elapsed}ms")
             } catch (e: Exception) {
-                RuntimeLogger.e(TAG, "[语音引擎] 初始化失�? ${e.message}")
+                RuntimeLogger.e(TAG, "[语音引擎] 初始化失败: ${e.message}")
                 e.printStackTrace()
             }
         }
@@ -212,7 +212,7 @@ class AGIApplication : android.app.Application() {
         CoroutineScope(Dispatchers.IO).launch {
             VoiceEngineManager.isEngineReady.collect { ready ->
                 if (ready) {
-                    _initStep.value = "初始化完�?
+                    _initStep.value = "初始化完成"
                     _isAppReady.value = true
                     RuntimeLogger.i(TAG, "[初始化监控] 所有组件初始化完成")
                 }
@@ -225,11 +225,11 @@ class AGIApplication : android.app.Application() {
             val startTime = System.currentTimeMillis()
             Log.i(TAG, "[AI引擎] 开始初始化AgentOrchestrator...")
             try {
-                AgentOrchestratorManager.initialize(this@AGIApplication)
+                AgentOrchestratorManager.initialize(this@FrankenAIApplication)
                 val elapsed = System.currentTimeMillis() - startTime
                 Log.i(TAG, "[AI引擎] AgentOrchestrator初始化完成，耗时: ${elapsed}ms")
             } catch (e: Exception) {
-                Log.w(TAG, "[AI引擎] 初始化失�? ${e.message}", e)
+                Log.w(TAG, "[AI引擎] 初始化失败: ${e.message}", e)
             }
         }
     }
@@ -237,20 +237,20 @@ class AGIApplication : android.app.Application() {
     private fun startVoiceListeningService() {
         CoroutineScope(Dispatchers.IO).launch {
             val startTime = System.currentTimeMillis()
-            Log.i(TAG, "[常驻监听] 开始检查常驻监听设�?..")
+            Log.i(TAG, "[常驻监听] 开始检查常驻监听设置...")
             try {
                 val enabled = agiDataStore.data.map { it[booleanPreferencesKey("continuous_listen_enabled")] ?: true }.first()
                 if (enabled) {
                     Log.i(TAG, "[常驻监听] 常驻监听已启用，启动服务...")
-                    val intent = Intent(this@AGIApplication, VoiceListeningService::class.java)
+                    val intent = Intent(this@FrankenAIApplication, VoiceListeningService::class.java)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                         startForegroundService(intent)
                     } else {
                         startService(intent)
                     }
-                    Log.i(TAG, "[常驻监听] 服务启动请求已发�?)
+                    Log.i(TAG, "[常驻监听] 服务启动请求已发送")
                 } else {
-                    Log.i(TAG, "[常驻监听] 常驻监听未启�?(设置中关�?")
+                    Log.i(TAG, "[常驻监听] 常驻监听未启用 (设置中关闭)")
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "[常驻监听] 启动失败: ${e.message}", e)
@@ -267,16 +267,16 @@ class AGIApplication : android.app.Application() {
                     Log.i(TAG, "[工作区监听] 文件变更: $fileName")
                     when (fileName) {
                         ai.frankenai.nativeapp.util.WorkspaceCore.TOOLS_CONFIG_FILE -> {
-                            Log.i(TAG, "[工作区监听] 工具配置已变更，将在下次工具调用时生�?)
+                            Log.i(TAG, "[工作区监听] 工具配置已变更，将在下次工具调用时生效")
                         }
                         ai.frankenai.nativeapp.util.WorkspaceCore.SHORTCUTS_FILE -> {
-                            Log.i(TAG, "[工作区监听] 快捷指令已变�?)
+                            Log.i(TAG, "[工作区监听] 快捷指令已变更")
                         }
                         ai.frankenai.nativeapp.util.WorkspaceCore.SKILLS_CONFIG_FILE -> {
                             Log.i(TAG, "[工作区监听] 技能配置已变更")
                         }
                         ai.frankenai.nativeapp.util.WorkspaceCore.WELCOME_FILE -> {
-                            Log.i(TAG, "[工作区监听] 欢迎消息已变�?)
+                            Log.i(TAG, "[工作区监听] 欢迎消息已变更")
                         }
                     }
                 }
@@ -292,7 +292,7 @@ class AGIApplication : android.app.Application() {
             val startTime = System.currentTimeMillis()
             Log.i(TAG, "[机器人启动] 开始读取通道配置...")
             try {
-                val botManager = ChannelBotManager.getInstance(this@AGIApplication)
+                val botManager = ChannelBotManager.getInstance(this@FrankenAIApplication)
                 val prefs = agiDataStore.data.first()
                 val channelsJson = prefs[stringPreferencesKey("channel_platforms")] ?: ""
                 
@@ -363,7 +363,7 @@ class AGIApplication : android.app.Application() {
                 }
                 
                 val elapsed = System.currentTimeMillis() - startTime
-                Log.i(TAG, "[机器人启动] 完成: 启动 $startedCount �? 跳过 $skippedCount �? 耗时 ${elapsed}ms")
+                Log.i(TAG, "[机器人启动] 完成: 启动 $startedCount 个, 跳过 $skippedCount 个, 耗时 ${elapsed}ms")
             } catch (e: Exception) {
                 Log.w(TAG, "[机器人启动] 失败: ${e.message}", e)
             }
@@ -383,7 +383,7 @@ class AGIApplication : android.app.Application() {
                 Log.i(TAG, "Runtime maxMemory: ${maxMB}MB")
 
                 System.loadLibrary("gguf-inference")
-                val engine = ai.frankenai.nativeapp.llm.local.GgufLlmEngine.getInstance(this@AGIApplication)
+                val engine = ai.frankenai.nativeapp.llm.local.GgufLlmEngine.getInstance(this@FrankenAIApplication)
                 val availMB = engine.getAvailableNativeMemoryMB()
                 Log.i(TAG, "Native available memory: ${availMB}MB")
 
@@ -451,7 +451,7 @@ class AGIApplication : android.app.Application() {
                     setDataAndType(
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                             androidx.core.content.FileProvider.getUriForFile(
-                                this@AGIApplication,
+                                this@FrankenAIApplication,
                                 "$packageName.fileprovider",
                                 apkFile
                             )
@@ -483,7 +483,7 @@ class AGIApplication : android.app.Application() {
                     val shellResult = ai.frankenai.nativeapp.agent.shell.ShellExecutor.execute("ime enable com.android.adbkeyboard/.AdbIME", 5)
                     Log.i(TAG, "[ADBKeyboard] 启用结果: $shellResult")
                 } else {
-                    Log.i(TAG, "[ADBKeyboard] 已在启用列表�?)
+                    Log.i(TAG, "[ADBKeyboard] 已在启用列表中")
                 }
             }
         } catch (e: Exception) {
@@ -492,10 +492,10 @@ class AGIApplication : android.app.Application() {
     }
 
     companion object {
-        private const val TAG = "AGIApplication"
+        private const val TAG = "FrankenAIApplication"
 
         @Volatile
-        var instance: AGIApplication? = null
+        var instance: FrankenAIApplication? = null
             private set
 
         fun isAppInForeground(): Boolean {
@@ -505,10 +505,10 @@ class AGIApplication : android.app.Application() {
         val SUPPORTED_LANGUAGES = listOf(
             "" to "System Default",
             "en" to "English",
-            "zh" to "简体中�?,
+            "zh" to "简体中文",
             "zh-TW" to "繁體中文",
-            "ja" to "日本�?,
-            "ko" to "한국�?,
+            "ja" to "日本語",
+            "ko" to "한국어",
             "fr" to "Français",
             "de" to "Deutsch",
             "es" to "Español",

@@ -1,12 +1,12 @@
-plugins {
-    kotlin("jvm") version "2.1.21"
+﻿plugins {
+    kotlin("jvm") version "2.2.0"
     id("org.jetbrains.compose") version "1.8.1"
-    id("org.jetbrains.kotlin.plugin.compose") version "2.1.21"
-    id("org.jetbrains.kotlin.plugin.serialization") version "2.1.21"
+    id("org.jetbrains.kotlin.plugin.compose") version "2.2.0"
+    id("org.jetbrains.kotlin.plugin.serialization") version "2.2.0"
 }
 
 group = "ai.frankenai"
-version = "1.0.0"
+version = "1.8.7"
 
 repositories {
     mavenCentral()
@@ -46,6 +46,7 @@ compose.desktop {
                 upgradeUuid = "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
                 dirChooser = true
                 perUserInstall = true
+                iconFile.set(file("src/main/resources/logo.png"))
             }
 
             linux {}
@@ -61,11 +62,8 @@ compose.desktop {
 
 kotlin {
     jvmToolchain(17)
-}
-
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
-    kotlinOptions {
-        jvmTarget = "17"
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 

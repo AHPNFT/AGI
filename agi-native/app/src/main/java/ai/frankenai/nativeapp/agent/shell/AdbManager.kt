@@ -174,7 +174,7 @@ object AdbManager {
 
     private fun inputViaLocalClipboard(text: String): ToolResult {
         return try {
-            val context = ai.frankenai.nativeapp.AGIApplication.instance ?: return ToolResult.Error("No application context")
+            val context = ai.frankenai.nativeapp.FrankenAIApplication.instance ?: return ToolResult.Error("No application context")
             val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
                 ?: return ToolResult.Error("Clipboard service unavailable")
             android.os.Handler(android.os.Looper.getMainLooper()).post {

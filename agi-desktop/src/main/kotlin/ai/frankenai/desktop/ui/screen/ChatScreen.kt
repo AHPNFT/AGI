@@ -1,10 +1,7 @@
 package ai.frankenai.desktop.ui.screen
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -12,7 +9,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.*
@@ -21,15 +17,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.frankenai.desktop.agent.AgentEvent
 import ai.frankenai.desktop.agent.AgentOrchestrator
+import ai.frankenai.desktop.ui.theme.AppColors
+import ai.frankenai.desktop.util.RuntimeLogger
 import ai.frankenai.desktop.util.SettingsManager
 import ai.frankenai.desktop.util.Strings
 import ai.frankenai.desktop.util.string
@@ -47,13 +45,10 @@ data class ChatMessage(
     val timestamp: Long = System.currentTimeMillis()
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatScreen(
     orchestrator: AgentOrchestrator,
-    onNavigateSettings: () -> Unit,
-    isDarkTheme: Boolean,
-    onToggleTheme: () -> Unit
+    onNavigateSettings: () -> Unit
 ) {
     var messages by remember { mutableStateOf(listOf<ChatMessage>()) }
     var inputText by remember { mutableStateOf(TextFieldValue("")) }
@@ -61,7 +56,6 @@ fun ChatScreen(
     var currentAssistantText by remember { mutableStateOf("") }
     var currentReasoningText by remember { mutableStateOf("") }
     var isRecording by remember { mutableStateOf(false) }
-    var showToolPanel by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val voiceEngine = remember { DesktopVoiceEngine() }
@@ -74,84 +68,27 @@ fun ChatScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Default.SmartToy,
-                            contentDescription = null,
-                            modifier = Modifier.size(28.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            string("app_title"),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            "${orchestrator.getToolCount()} ${string("tools").lowercase()}",
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = {
-                        orchestrator.newSession()
-                        messages = emptyList()
-                    }) {
-                        Icon(Icons.Default.AddComment, contentDescription = string("new_session"))
-                    }
-                    IconButton(onClick = { showToolPanel = !showToolPanel }) {
-                        Icon(Icons.Default.Build, contentDescription = string("tools"))
-                    }
-                    IconButton(onClick = onToggleTheme) {
-                        Icon(
-                            if (isDarkTheme) Icons.Default.LightMode else Icons.Default.DarkMode,
-                            contentDescription = string("toggle_theme")
-                        )
-                    }
-                    IconButton(onClick = onNavigateSettings) {
-                        Icon(Icons.Default.Settings, contentDescription = string("settings"))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
-                )
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-            AnimatedVisibility(
-                visible = showToolPanel,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
-            ) {
-                ToolPanel(orchestrator = orchestrator)
-            }
-
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(AppColors.Background)
+    ) {
+        if (messages.isEmpty()) {
+            EmptyChatView(modifier = Modifier.weight(1f))
+        } else {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                items(messages, key = { it.id }) { message ->
-                    MessageBubble(message)
+                items(messages, key = { it.id }, contentType = { it.type }) { message ->
+                    IdeMessageRow(message)
                 }
 
                 if (isGenerating && currentAssistantText.isNotEmpty()) {
-                    item {
-                        MessageBubble(
+                    item(key = "generating", contentType = "generating") {
+                        IdeMessageRow(
                             ChatMessage(
                                 type = MessageType.ASSISTANT,
                                 content = currentAssistantText,
@@ -161,277 +98,308 @@ fun ChatScreen(
                     }
                 }
             }
+        }
 
-            AnimatedVisibility(
-                visible = isGenerating,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
+        AnimatedVisibility(
+            visible = isGenerating,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(16.dp),
-                        strokeWidth = 2.dp
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        string("thinking"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                val infiniteTransition = rememberInfiniteTransition(label = "Pulse")
+                val alpha by infiniteTransition.animateFloat(
+                    initialValue = 0.4f,
+                    targetValue = 1f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(800, easing = EaseInOut),
+                        repeatMode = RepeatMode.Reverse
+                    ),
+                    label = "Alpha"
+                )
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(AppColors.Primary.copy(alpha = alpha))
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    string("thinking"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AppColors.OnSurfaceVariant,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 11.sp
+                )
             }
+        }
 
-            AnimatedVisibility(
-                visible = isRecording,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
+        AnimatedVisibility(
+            visible = isRecording,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Default.Mic,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.error
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        string("recording"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
+                val infiniteTransition = rememberInfiniteTransition(label = "Recording")
+                val alpha by infiniteTransition.animateFloat(
+                    initialValue = 0.4f,
+                    targetValue = 1f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(600, easing = EaseInOut),
+                        repeatMode = RepeatMode.Reverse
+                    ),
+                    label = "RecordingAlpha"
+                )
+                Icon(
+                    Icons.Default.Mic,
+                    contentDescription = null,
+                    modifier = Modifier.size(12.dp),
+                    tint = AppColors.Error.copy(alpha = alpha)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    string("recording"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AppColors.Error.copy(alpha = alpha),
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 11.sp
+                )
             }
+        }
 
-            DesktopInputBar(
-                value = inputText,
-                onValueChange = { inputText = it },
-                onSend = {
-                    val text = inputText.text.trim()
-                    if (text.isEmpty() || isGenerating) return@DesktopInputBar
+        IdeInputBar(
+            value = inputText,
+            onValueChange = { inputText = it },
+            onSend = {
+                val text = inputText.text.trim()
+                if (text.isEmpty() || isGenerating) return@IdeInputBar
 
-                    messages = messages + ChatMessage(type = MessageType.USER, content = text)
-                    inputText = TextFieldValue("")
-                    isGenerating = true
+                RuntimeLogger.logClick("ChatScreen", "action=send_message")
+                RuntimeLogger.logChat("user", text)
+                messages = messages + ChatMessage(type = MessageType.USER, content = text)
+                inputText = TextFieldValue("")
+                isGenerating = true
+                currentAssistantText = ""
+                currentReasoningText = ""
+
+                scope.launch {
+                    RuntimeLogger.logChatEvent("start_generation")
+                    orchestrator.sendMessage(text).collect { event ->
+                        when (event) {
+                            is AgentEvent.Token -> {
+                                currentAssistantText += event.text
+                            }
+                            is AgentEvent.Text -> {
+                                currentAssistantText += event.text
+                            }
+                            is AgentEvent.ToolCalling -> {
+                                if (currentAssistantText.isNotEmpty()) {
+                                    messages = messages + ChatMessage(
+                                        type = MessageType.ASSISTANT,
+                                        content = currentAssistantText,
+                                        reasoningContent = currentReasoningText
+                                    )
+                                    currentAssistantText = ""
+                                    currentReasoningText = ""
+                                }
+                                messages = messages + ChatMessage(
+                                    type = MessageType.TOOL_CALL,
+                                    content = event.arguments,
+                                    toolName = event.name
+                                )
+                            }
+                            is AgentEvent.ToolResult -> {
+                                messages = messages + ChatMessage(
+                                    type = MessageType.TOOL_RESULT,
+                                    content = event.result.take(2000),
+                                    toolName = event.name
+                                )
+                            }
+                            is AgentEvent.Error -> {
+                                if (currentAssistantText.isNotEmpty()) {
+                                    messages = messages + ChatMessage(
+                                        type = MessageType.ASSISTANT,
+                                        content = currentAssistantText,
+                                        reasoningContent = currentReasoningText
+                                    )
+                                    currentAssistantText = ""
+                                    currentReasoningText = ""
+                                }
+                                messages = messages + ChatMessage(
+                                    type = MessageType.ERROR,
+                                    content = event.message
+                                )
+                            }
+                            is AgentEvent.Done -> {
+                                if (currentAssistantText.isNotEmpty()) {
+                                    messages = messages + ChatMessage(
+                                        type = MessageType.ASSISTANT,
+                                        content = currentAssistantText,
+                                        reasoningContent = currentReasoningText
+                                    )
+                                    RuntimeLogger.logChat("assistant", currentAssistantText)
+                                    if (ttsEnabled) {
+                                        voiceEngine.speakAsync(currentAssistantText)
+                                    }
+                                    currentAssistantText = ""
+                                    currentReasoningText = ""
+                                }
+                                RuntimeLogger.logChatEvent("generation_done")
+                                isGenerating = false
+                            }
+                        }
+                    }
+                }
+            },
+            isGenerating = isGenerating,
+            onStop = {
+                RuntimeLogger.logClick("ChatScreen", "action=stop_generation")
+                RuntimeLogger.logChatEvent("generation_stopped")
+                isGenerating = false
+                if (currentAssistantText.isNotEmpty()) {
+                    messages = messages + ChatMessage(
+                        type = MessageType.ASSISTANT,
+                        content = currentAssistantText,
+                        reasoningContent = currentReasoningText
+                    )
+                    RuntimeLogger.logChat("assistant", currentAssistantText, tokens = currentAssistantText.length)
                     currentAssistantText = ""
                     currentReasoningText = ""
-
-                    scope.launch {
-                        orchestrator.sendMessage(text).collect { event ->
-                            when (event) {
-                                is AgentEvent.Token -> {
-                                    currentAssistantText += event.text
-                                }
-                                is AgentEvent.Text -> {
-                                    currentAssistantText += event.text
-                                }
-                                is AgentEvent.ToolCalling -> {
-                                    if (currentAssistantText.isNotEmpty()) {
-                                        messages = messages + ChatMessage(
-                                            type = MessageType.ASSISTANT,
-                                            content = currentAssistantText,
-                                            reasoningContent = currentReasoningText
-                                        )
-                                        currentAssistantText = ""
-                                        currentReasoningText = ""
-                                    }
-                                    messages = messages + ChatMessage(
-                                        type = MessageType.TOOL_CALL,
-                                        content = event.arguments,
-                                        toolName = event.name
-                                    )
-                                }
-                                is AgentEvent.ToolResult -> {
-                                    messages = messages + ChatMessage(
-                                        type = MessageType.TOOL_RESULT,
-                                        content = event.result.take(2000),
-                                        toolName = event.name
-                                    )
-                                }
-                                is AgentEvent.Error -> {
-                                    if (currentAssistantText.isNotEmpty()) {
-                                        messages = messages + ChatMessage(
-                                            type = MessageType.ASSISTANT,
-                                            content = currentAssistantText,
-                                            reasoningContent = currentReasoningText
-                                        )
-                                        currentAssistantText = ""
-                                        currentReasoningText = ""
-                                    }
-                                    messages = messages + ChatMessage(
-                                        type = MessageType.ERROR,
-                                        content = event.message
-                                    )
-                                }
-                                is AgentEvent.Done -> {
-                                    if (currentAssistantText.isNotEmpty()) {
-                                        messages = messages + ChatMessage(
-                                            type = MessageType.ASSISTANT,
-                                            content = currentAssistantText,
-                                            reasoningContent = currentReasoningText
-                                        )
-                                        if (ttsEnabled) {
-                                            voiceEngine.speakAsync(currentAssistantText)
-                                        }
-                                        currentAssistantText = ""
-                                        currentReasoningText = ""
-                                    }
-                                    isGenerating = false
-                                }
-                            }
-                        }
-                    }
-                },
-                isGenerating = isGenerating,
-                onStop = {
-                    isGenerating = false
-                    if (currentAssistantText.isNotEmpty()) {
-                        messages = messages + ChatMessage(
-                            type = MessageType.ASSISTANT,
-                            content = currentAssistantText,
-                            reasoningContent = currentReasoningText
-                        )
-                        currentAssistantText = ""
-                        currentReasoningText = ""
-                    }
-                },
-                voiceEnabled = voiceEnabled,
-                isRecording = isRecording,
-                onVoiceToggle = {
-                    if (isRecording) {
-                        voiceEngine.stopRecording()
-                        isRecording = false
-                    } else {
-                        isRecording = true
-                        voiceEngine.startRecordingAsync { audioData ->
-                            isRecording = false
-                            val workspacePath = SettingsManager.workspacePath
-                            val audioFile = java.io.File(workspacePath, "voice_input_${System.currentTimeMillis()}.wav")
-                            voiceEngine.saveRecording(audioData, audioFile)
-                            scope.launch {
-                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-                                    inputText = TextFieldValue("[Voice input saved to ${audioFile.name}] Please transcribe this audio and respond to my question.")
-                                }
-                            }
-                        }
-                    }
                 }
-            )
-        }
-    }
-}
-
-@Composable
-private fun ToolPanel(orchestrator: AgentOrchestrator) {
-    val toolNames = orchestrator.getToolNames()
-    val grouped = toolNames.groupBy { name ->
-        when {
-            name.startsWith("shell") || name == "execute_code" || name == "get_system_info" || name == "get_device_info" -> string("group_system")
-            name.startsWith("web") -> string("group_web")
-            name.startsWith("read") || name.startsWith("write") || name.startsWith("list") || name.startsWith("delete") || name.startsWith("move") -> string("group_files")
-            name.startsWith("open") || name == "set_clipboard" || name == "show_notification" || name == "take_screenshot" || name == "open_file" -> string("group_desktop")
-            name.startsWith("todo") -> string("group_tasks")
-            name.startsWith("cron") -> string("group_scheduler")
-            name.startsWith("memory") || name == "session_search" -> string("group_memory")
-            name.startsWith("context") -> string("group_context")
-            name.startsWith("tool_permission") -> string("group_permissions")
-            name.startsWith("list_cloud") || name.startsWith("switch_cloud") -> string("group_model")
-            else -> string("group_other")
-        }
-    }
-
-    Surface(
-        tonalElevation = 2.dp,
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-    ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text(
-                "${string("available_tools")} (${toolNames.size})",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                for ((group, tools) in grouped) {
-                    Card(
-                        shape = RoundedCornerShape(8.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                    ) {
-                        Column(modifier = Modifier.padding(8.dp)) {
-                            Text(group, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                            tools.forEach { tool ->
-                                Text(tool, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 10.sp))
+            },
+            voiceEnabled = voiceEnabled,
+            isRecording = isRecording,
+            onVoiceToggle = {
+                if (isRecording) {
+                    voiceEngine.stopRecording()
+                    isRecording = false
+                } else {
+                    isRecording = true
+                    voiceEngine.startRecordingAsync { audioData ->
+                        isRecording = false
+                        val workspacePath = SettingsManager.workspacePath
+                        val audioFile = java.io.File(workspacePath, "voice_input_${System.currentTimeMillis()}.wav")
+                        voiceEngine.saveRecording(audioData, audioFile)
+                        scope.launch {
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                inputText = TextFieldValue("[Voice input saved to ${audioFile.name}] Please transcribe this audio and respond to my question.")
                             }
                         }
                     }
                 }
             }
-        }
+        )
     }
 }
 
 @Composable
-private fun MessageBubble(message: ChatMessage) {
+private fun EmptyChatView(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .size(64.dp)
+                .clip(MaterialTheme.shapes.large)
+                .background(AppColors.Primary.copy(alpha = 0.15f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.Default.SmartToy,
+                contentDescription = null,
+                tint = AppColors.Primary,
+                modifier = Modifier.size(32.dp)
+            )
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            string("app_title"),
+            fontWeight = FontWeight.Bold,
+            fontSize = 20.sp,
+            color = AppColors.OnSurface
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            "Ready to assist",
+            fontSize = 13.sp,
+            color = AppColors.OnSurfaceVariant,
+            fontFamily = FontFamily.Monospace
+        )
+    }
+}
+
+@Composable
+private fun IdeMessageRow(message: ChatMessage) {
     val isUser = message.type == MessageType.USER
     val isError = message.type == MessageType.ERROR
     val isToolCall = message.type == MessageType.TOOL_CALL
     val isToolResult = message.type == MessageType.TOOL_RESULT
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
-    ) {
-        Card(
-            modifier = Modifier.widthIn(max = 680.dp),
-            shape = RoundedCornerShape(
-                topStart = 16.dp,
-                topEnd = 16.dp,
-                bottomStart = if (isUser) 16.dp else 4.dp,
-                bottomEnd = if (isUser) 4.dp else 16.dp
-            ),
-            colors = CardDefaults.cardColors(
-                containerColor = when {
-                    isError -> MaterialTheme.colorScheme.errorContainer
-                    isToolCall -> MaterialTheme.colorScheme.tertiaryContainer
-                    isToolResult -> MaterialTheme.colorScheme.secondaryContainer
-                    isUser -> MaterialTheme.colorScheme.primaryContainer
-                    else -> MaterialTheme.colorScheme.surfaceVariant
-                }
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    val bgColor = when (message.type) {
+        MessageType.USER -> AppColors.UserBubbleBackground
+        MessageType.ASSISTANT -> AppColors.AssistantBubbleBackground
+        MessageType.TOOL_CALL -> AppColors.ToolCallBubbleBackground
+        MessageType.TOOL_RESULT -> AppColors.ToolResultBubbleBackground
+        MessageType.ERROR -> AppColors.ErrorBubbleBackground
+        MessageType.VOICE -> AppColors.UserBubbleBackground
+    }
+
+    val borderColor = when (message.type) {
+        MessageType.USER -> AppColors.Primary.copy(alpha = 0.3f)
+        MessageType.ASSISTANT -> AppColors.SidePanelBorder
+        MessageType.TOOL_CALL -> AppColors.Secondary.copy(alpha = 0.3f)
+        MessageType.TOOL_RESULT -> AppColors.SecondaryDark.copy(alpha = 0.3f)
+        MessageType.ERROR -> AppColors.Error.copy(alpha = 0.3f)
+        MessageType.VOICE -> AppColors.Primary.copy(alpha = 0.3f)
+    }
+
+    val labelColor = when (message.type) {
+        MessageType.USER -> AppColors.PrimaryLight
+        MessageType.ASSISTANT -> AppColors.SecondaryLight
+        MessageType.TOOL_CALL -> AppColors.OnSecondaryContainer
+        MessageType.TOOL_RESULT -> AppColors.OnSecondaryContainer
+        MessageType.ERROR -> AppColors.Error
+        MessageType.VOICE -> AppColors.PrimaryLight
+    }
+
+    val icon = when (message.type) {
+        MessageType.USER -> Icons.Default.Person
+        MessageType.ASSISTANT -> Icons.Default.SmartToy
+        MessageType.TOOL_CALL -> Icons.Default.Build
+        MessageType.TOOL_RESULT -> Icons.Default.CheckCircle
+        MessageType.ERROR -> Icons.Default.Error
+        MessageType.VOICE -> Icons.Default.Mic
+    }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+            verticalAlignment = Alignment.Top
         ) {
-            Column(modifier = Modifier.padding(12.dp)) {
+            Box(
+                modifier = Modifier
+                    .size(20.dp)
+                    .clip(CircleShape)
+                    .background(borderColor),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(12.dp),
+                    tint = labelColor
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = when (message.type) {
-                            MessageType.USER -> Icons.Default.Person
-                            MessageType.ASSISTANT -> Icons.Default.Assistant
-                            MessageType.TOOL_CALL -> Icons.Default.Build
-                            MessageType.TOOL_RESULT -> Icons.Default.CheckCircle
-                            MessageType.ERROR -> Icons.Default.Error
-                            MessageType.VOICE -> Icons.Default.Mic
-                        },
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = when (message.type) {
-                            MessageType.USER -> MaterialTheme.colorScheme.primary
-                            MessageType.ASSISTANT -> MaterialTheme.colorScheme.secondary
-                            MessageType.TOOL_CALL -> MaterialTheme.colorScheme.tertiary
-                            MessageType.TOOL_RESULT -> MaterialTheme.colorScheme.secondary
-                            MessageType.ERROR -> MaterialTheme.colorScheme.error
-                            MessageType.VOICE -> MaterialTheme.colorScheme.primary
-                        }
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = when (message.type) {
                             MessageType.USER -> string("you")
@@ -441,13 +409,12 @@ private fun MessageBubble(message: ChatMessage) {
                             MessageType.ERROR -> string("error")
                             MessageType.VOICE -> string("voice")
                         },
-                        style = MaterialTheme.typography.labelMedium,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = labelColor,
+                        fontFamily = FontFamily.Monospace
                     )
                 }
-
-                Spacer(modifier = Modifier.height(6.dp))
 
                 if (message.reasoningContent.isNotEmpty()) {
                     Text(
@@ -455,8 +422,8 @@ private fun MessageBubble(message: ChatMessage) {
                         style = MaterialTheme.typography.bodySmall.copy(
                             fontFamily = FontFamily.Monospace
                         ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                        modifier = Modifier.padding(bottom = 4.dp)
+                        color = AppColors.OnSurfaceVariant.copy(alpha = 0.5f),
+                        modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)
                     )
                 }
 
@@ -465,37 +432,36 @@ private fun MessageBubble(message: ChatMessage) {
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.padding(vertical = 4.dp)
                     ) {
-                        IconButton(
-                            onClick = {},
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            Icon(Icons.Default.PlayArrow, contentDescription = "Play", modifier = Modifier.size(20.dp))
-                        }
+                        Icon(
+                            Icons.Default.PlayArrow,
+                            contentDescription = "Play",
+                            modifier = Modifier.size(16.dp),
+                            tint = AppColors.OnSurfaceVariant
+                        )
                         Spacer(modifier = Modifier.width(8.dp))
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .height(24.dp)
-                                .clip(RoundedCornerShape(4.dp))
-                                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.1f))
+                                .height(16.dp)
+                                .clip(MaterialTheme.shapes.extraSmall)
+                                .background(AppColors.SurfaceVariant.copy(alpha = 0.3f))
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("0:00", style = MaterialTheme.typography.labelSmall)
-                    }
-                } else {
-                    SelectionContainer {
                         Text(
-                            text = message.content,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = when {
-                                isError -> MaterialTheme.colorScheme.onErrorContainer
-                                isToolCall -> MaterialTheme.colorScheme.onTertiaryContainer
-                                isToolResult -> MaterialTheme.colorScheme.onSecondaryContainer
-                                isUser -> MaterialTheme.colorScheme.onPrimaryContainer
-                                else -> MaterialTheme.colorScheme.onSurfaceVariant
-                            }
+                            "0:00",
+                            fontSize = 10.sp,
+                            fontFamily = FontFamily.Monospace,
+                            color = AppColors.OnSurfaceVariant
                         )
                     }
+                } else {
+                    Text(
+                        text = message.content,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = AppColors.OnBackground,
+                        lineHeight = 20.sp,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
                 }
             }
         }
@@ -503,7 +469,7 @@ private fun MessageBubble(message: ChatMessage) {
 }
 
 @Composable
-private fun DesktopInputBar(
+private fun IdeInputBar(
     value: TextFieldValue,
     onValueChange: (TextFieldValue) -> Unit,
     onSend: () -> Unit,
@@ -513,32 +479,28 @@ private fun DesktopInputBar(
     isRecording: Boolean = false,
     onVoiceToggle: () -> Unit = {}
 ) {
-    Surface(
-        tonalElevation = 2.dp,
-        shadowElevation = 8.dp,
-        color = MaterialTheme.colorScheme.surface
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(AppColors.InputBarBackground)
+            .border(width = 1.dp, color = AppColors.InputBarBorder)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             if (voiceEnabled) {
-                FilledTonalIconButton(
+                IconButton(
                     onClick = onVoiceToggle,
-                    modifier = Modifier.height(48.dp).width(48.dp),
-                    shape = CircleShape,
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = if (isRecording) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant
-                    )
+                    modifier = Modifier.size(32.dp)
                 ) {
                     Icon(
                         Icons.Default.Mic,
                         contentDescription = "Voice",
-                        modifier = Modifier.size(20.dp),
-                        tint = if (isRecording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                        modifier = Modifier.size(16.dp),
+                        tint = if (isRecording) AppColors.Error else AppColors.OnSurfaceVariant
                     )
                 }
             }
@@ -546,45 +508,64 @@ private fun DesktopInputBar(
             OutlinedTextField(
                 value = value,
                 onValueChange = onValueChange,
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp, max = 160.dp),
-                placeholder = { Text(string("input_placeholder")) },
-                shape = RoundedCornerShape(24.dp),
-                maxLines = 6,
-                textStyle = MaterialTheme.typography.bodyLarge
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 36.dp, max = 120.dp),
+                placeholder = {
+                    Text(
+                        string("input_placeholder"),
+                        color = AppColors.OutlineVariant,
+                        fontSize = 13.sp
+                    )
+                },
+                shape = MaterialTheme.shapes.extraSmall,
+                maxLines = 4,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                    color = AppColors.OnBackground,
+                    fontFamily = FontFamily.Monospace
+                ),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = AppColors.SurfaceVariant.copy(alpha = 0.3f),
+                    unfocusedContainerColor = AppColors.SurfaceVariant.copy(alpha = 0.15f),
+                    focusedIndicatorColor = AppColors.InputBarFocusedBorder,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    cursorColor = AppColors.Primary
+                )
             )
 
             if (isGenerating) {
-                FilledTonalButton(
+                IconButton(
                     onClick = onStop,
-                    modifier = Modifier.height(48.dp),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer
-                    )
+                    modifier = Modifier.size(32.dp)
                 ) {
-                    Icon(Icons.Default.Stop, contentDescription = string("stop"), modifier = Modifier.size(20.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(string("stop"))
+                    Icon(
+                        Icons.Default.Stop,
+                        contentDescription = string("stop"),
+                        modifier = Modifier.size(16.dp),
+                        tint = AppColors.Error
+                    )
                 }
             } else {
-                FilledIconButton(
+                val sendScale by animateFloatAsState(
+                    targetValue = if (value.text.isNotBlank()) 1f else 0.9f,
+                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                    label = "sendScale"
+                )
+                IconButton(
                     onClick = onSend,
-                    modifier = Modifier.height(48.dp).width(48.dp),
-                    shape = CircleShape,
-                    enabled = value.text.isNotBlank()
+                    enabled = value.text.isNotBlank(),
+                    modifier = Modifier
+                        .size(32.dp)
+                        .scale(sendScale)
                 ) {
                     Icon(
                         Icons.AutoMirrored.Filled.Send,
                         contentDescription = string("send"),
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp),
+                        tint = if (value.text.isNotBlank()) AppColors.Primary else AppColors.OutlineVariant
                     )
                 }
             }
         }
     }
-}
-
-@Composable
-private fun SelectionContainer(content: @Composable () -> Unit) {
-    content()
 }

@@ -3,6 +3,20 @@ package ai.frankenai.desktop.agent.security
 import ai.frankenai.desktop.util.RuntimeLogger
 import java.io.File
 
+/**
+ * Sandbox security manager enforcing command and path access policies.
+ *
+ * Provides three security levels:
+ * - `UNRESTRICTED`: all commands and paths are allowed
+ * - `STANDARD` (default): blocks known-dangerous commands and system-critical paths
+ * - `STRICT`: additionally restricts common directories that could contain sensitive data
+ *
+ * The command blocklist is string-based and should be extended with regex patterns
+ * for real production use. Path access control uses prefix matching on absolute paths.
+ *
+ * **Note**: The current implementation uses substring matching which can be bypassed
+ * via encoding tricks. A production system should use AST-level command analysis.
+ */
 object SandboxSecurity {
 
     private const val TAG = "SandboxSecurity"

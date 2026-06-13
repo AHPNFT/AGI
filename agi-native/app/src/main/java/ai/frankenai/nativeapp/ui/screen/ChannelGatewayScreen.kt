@@ -99,7 +99,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import ai.frankenai.nativeapp.AGIApplication
+import ai.frankenai.nativeapp.FrankenAIApplication
 import ai.frankenai.nativeapp.agiDataStore
 import ai.frankenai.nativeapp.ui.theme.AGIAccent
 import ai.frankenai.nativeapp.ui.theme.AGIPrimary
@@ -376,7 +376,7 @@ class ChannelViewModel(private val appContext: android.app.Application) : ViewMo
                 val botId = config["WEIXIN_BOT_ID"] ?: ""
                 val baseUrl = config["WEIXIN_BASE_URL"] ?: ""
                 if (botToken.isNotEmpty()) {
-                    RuntimeLogger.i("ChannelViewModel", "[通道配置] 启动微信机器�? botId=$botId")
+                    RuntimeLogger.i("ChannelViewModel", "[通道配置] 启动微信机器�? botId=$botId")
                     val extra = mapOf(
                         "WEIXIN_BOT_ID" to botId,
                         "WEIXIN_BASE_URL" to baseUrl
@@ -388,7 +388,7 @@ class ChannelViewModel(private val appContext: android.app.Application) : ViewMo
             } else {
                 val token = config.values.firstOrNull() ?: ""
                 if (token.isNotEmpty()) {
-                    RuntimeLogger.i("ChannelViewModel", "[通道配置] 启动机器�? $platformId")
+                    RuntimeLogger.i("ChannelViewModel", "[通道配置] 启动机器�? $platformId")
                     startBotForChannel(platformId, token, config - config.keys.first())
                 }
             }
@@ -464,11 +464,11 @@ class ChannelViewModel(private val appContext: android.app.Application) : ViewMo
     }
 
     fun startQrPairing(platform: String, extra: Map<String, String> = emptyMap()) {
-        android.util.Log.d("ChannelViewModel", "[QR配对] 开始配对流�?- 平台: $platform")
+        android.util.Log.d("ChannelViewModel", "[QR配对] 开始配对流�?- 平台: $platform")
         qrPollingJob?.cancel()
         qrPollingJob = viewModelScope.launch {
             try {
-                android.util.Log.d("ChannelViewModel", "[QR配对] 生成初始状�?..")
+                android.util.Log.d("ChannelViewModel", "[QR配对] 生成初始状�?..")
                 val initialState = when (platform) {
                     "gateway", "weixin" -> {
                         android.util.Log.d("ChannelViewModel", "[QR配对] 使用Gateway配对模式")
@@ -480,11 +480,11 @@ class ChannelViewModel(private val appContext: android.app.Application) : ViewMo
                     }
                 }
 
-                android.util.Log.d("ChannelViewModel", "[QR配对] 初始状�? ${initialState.status}, 错误: ${initialState.errorMessage}")
+                android.util.Log.d("ChannelViewModel", "[QR配对] 初始状�? ${initialState.status}, 错误: ${initialState.errorMessage}")
                 _qrCodeState.value = initialState
 
                 if (initialState.status == QrStatus.WAITING_FOR_SCAN) {
-                    android.util.Log.d("ChannelViewModel", "[QR配对] 开始轮询配对状�?..")
+                    android.util.Log.d("ChannelViewModel", "[QR配对] 开始轮询配对状�?..")
                     val finalState = qrManager.pollQrStatus(
                         platform = platform,
                         qrcode = initialState.token,
@@ -492,7 +492,7 @@ class ChannelViewModel(private val appContext: android.app.Application) : ViewMo
                         maxAttempts = 60,
                         intervalMs = 5000
                     )
-                    android.util.Log.d("ChannelViewModel", "[QR配对] 最终状�? ${finalState.status}")
+                    android.util.Log.d("ChannelViewModel", "[QR配对] 最终状�? ${finalState.status}")
                     _qrCodeState.value = finalState
 
                     if (finalState.status == QrStatus.CONNECTED) {
@@ -526,13 +526,13 @@ class ChannelViewModel(private val appContext: android.app.Application) : ViewMo
     }
 
     fun startWeixinQrLogin() {
-        android.util.Log.d("ChannelViewModel", "[微信扫码] 开始微信登录流�?)
+        android.util.Log.d("ChannelViewModel", "[微信扫码] 开始微信登录流�?)
         weixinPollingJob?.cancel()
         weixinPollingJob = viewModelScope.launch {
             try {
                 val plugin = ai.frankenai.nativeapp.channel.plugins.WeixinChannelPlugin()
                 
-                android.util.Log.d("ChannelViewModel", "[微信扫码] 获取二维�?..")
+                android.util.Log.d("ChannelViewModel", "[微信扫码] 获取二维�?..")
                 val qrResult = plugin.startQrLogin(appContext)
                 
                 if (!qrResult.success) {
@@ -549,7 +549,7 @@ class ChannelViewModel(private val appContext: android.app.Application) : ViewMo
                     qrcode = qrResult.qrcode ?: ""
                 )
 
-                android.util.Log.d("ChannelViewModel", "[微信扫码] 开始轮询状�?..")
+                android.util.Log.d("ChannelViewModel", "[微信扫码] 开始轮询状�?..")
                 
                 var refreshCount = 0
                 val maxRefresh = 3
@@ -569,7 +569,7 @@ class ChannelViewModel(private val appContext: android.app.Application) : ViewMo
                         "scaned" -> {
                             _weixinQrState.value = _weixinQrState.value.copy(
                                 status = WeixinQrStatus.SCANNED,
-                                message = "已扫码，请在微信中确�?
+                                message = "已扫码，请在微信中确�?
                             )
                         }
                         "confirmed" -> {
@@ -600,12 +600,12 @@ class ChannelViewModel(private val appContext: android.app.Application) : ViewMo
                             if (refreshCount >= maxRefresh) {
                                 _weixinQrState.value = WeixinQrState(
                                     status = WeixinQrStatus.EXPIRED,
-                                    message = "二维码多次过期，请重�?
+                                    message = "二维码多次过期，请重�?
                                 )
                                 return@launch
                             }
                             
-                            android.util.Log.d("ChannelViewModel", "[微信扫码] 刷新二维�?($refreshCount/$maxRefresh)")
+                            android.util.Log.d("ChannelViewModel", "[微信扫码] 刷新二维�?($refreshCount/$maxRefresh)")
                             val newQrResult = plugin.startQrLogin(appContext, force = true)
                             if (newQrResult.success) {
                                 _weixinQrState.value = WeixinQrState(
@@ -618,7 +618,7 @@ class ChannelViewModel(private val appContext: android.app.Application) : ViewMo
                         }
                         else -> {
                             _weixinQrState.value = _weixinQrState.value.copy(
-                                message = "状�? ${statusResult.status}"
+                                message = "状�? ${statusResult.status}"
                             )
                         }
                     }
@@ -1051,7 +1051,7 @@ fun ChannelGatewayScreen(onBack: () -> Unit) {
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "🔐 OpenClaw 配对流程：第三方用户�?Bot 发消�?�?Bot 自动生成配对码回�?�?frankenAI 端显示待审批列表 �?点击审批/拒绝",
+                        "🔐 OpenClaw 配对流程：第三方用户�?Bot 发消�?�?Bot 自动生成配对码回�?�?frankenAI 端显示待审批列表 �?点击审批/拒绝",
                         color = AGIPrimary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
@@ -1084,7 +1084,7 @@ fun ChannelGatewayScreen(onBack: () -> Unit) {
                             if (channel.status == "configured" && channel.enabled) {
                                 viewModel.setWeixinQrStateDirect(WeixinQrState(
                                     status = WeixinQrStatus.CONNECTED,
-                                    message = "已连�?,
+                                    message = "已连�?,
                                     botToken = channel.tokenVars["WEIXIN_BOT_TOKEN"] ?: "",
                                     ilinkBotId = channel.tokenVars["WEIXIN_BOT_ID"] ?: "",
                                     baseUrl = channel.tokenVars["WEIXIN_BASE_URL"] ?: ""
@@ -1211,7 +1211,7 @@ fun ChannelGatewayScreen(onBack: () -> Unit) {
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                "📨 各渠道实时消�?,
+                "📨 各渠道实时消�?,
                 color = AGIPrimary,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
@@ -1375,7 +1375,7 @@ private fun PlatformChannelCard(
                         if (isBotRunning) {
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                "Bot 运行�?| $botMessageCount 条消�?,
+                                "Bot 运行�?| $botMessageCount 条消�?,
                                 color = AGISuccess,
                                 fontSize = 11.sp
                             )
@@ -1652,8 +1652,8 @@ private fun formatTimestamp(timestamp: Long): String {
     
     return when {
         diff < 60_000 -> "刚刚"
-        diff < 3600_000 -> "${diff / 60_000}分钟�?
-        diff < 86400_000 -> "${diff / 3600_000}小时�?
+        diff < 3600_000 -> "${diff / 60_000}分钟�?
+        diff < 86400_000 -> "${diff / 3600_000}小时�?
         else -> {
             val date = java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.getDefault())
             date.format(java.util.Date(timestamp))
@@ -2004,7 +2004,7 @@ private fun QrPairingDialog(
                 when (qrState.status) {
                     QrStatus.IDLE -> {
                         Text(
-                            "使用 ${channel.name} 应用扫描二维码进行配�?,
+                            "使用 ${channel.name} 应用扫描二维码进行配�?,
                             color = AGIText,
                             fontSize = 14.sp
                         )

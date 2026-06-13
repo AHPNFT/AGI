@@ -138,16 +138,16 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import ai.frankenai.nativeapp.AGIApplication
+import ai.frankenai.nativeapp.FrankenAIApplication
 import ai.frankenai.nativeapp.agiDataStore
 import ai.frankenai.nativeapp.agent.AgentOrchestrator
-import ai.frankenai.nativeapp.agent.accessibility.AGIAccessibilityService
+import ai.frankenai.nativeapp.agent.accessibility.FrankenAIAccessibilityService
 import ai.frankenai.nativeapp.llm.local.GgufLlmEngine
 import ai.frankenai.nativeapp.llm.local.LocalLlmEngine
 import ai.frankenai.nativeapp.agent.permissions.RootCheckResult
 import ai.frankenai.nativeapp.agent.permissions.RootManager
 import ai.frankenai.nativeapp.overlay.FloatingBallService
-import ai.frankenai.nativeapp.service.AGIForegroundService
+import ai.frankenai.nativeapp.service.FrankenAIForegroundService
 import ai.frankenai.nativeapp.ui.theme.AGIAccent
 import ai.frankenai.nativeapp.ui.theme.AGIBackground
 import ai.frankenai.nativeapp.ui.theme.AGIPrimary
@@ -430,7 +430,7 @@ class SettingsViewModel(private val appContext: android.app.Application) : ViewM
         val oldJob = downloadJob
         if (oldJob != null && oldJob.isActive) {
             oldJob.cancel()
-            // 等待旧任务完�?
+            // 等待旧任务完�?
             viewModelScope.launch {
                 oldJob.join()
                 // 旧任务完成后才开始新下载
@@ -439,7 +439,7 @@ class SettingsViewModel(private val appContext: android.app.Application) : ViewM
             return
         }
 
-        // 重置状�?
+        // 重置状�?
         _downloadProgress.value = 0f
         _isDownloadPaused.value = false
 
@@ -470,14 +470,14 @@ class SettingsViewModel(private val appContext: android.app.Application) : ViewM
                     val targetFile = java.io.File(dir, model.fileName)
                     RuntimeLogger.i("SettingsVM", "Target file: ${targetFile.absolutePath}")
 
-                    // 优化：中国大陆环境下优先使用 hf-mirror.com 镜像�?
+                    // 优化：中国大陆环境下优先使用 hf-mirror.com 镜像�?
                     val urlList = mutableListOf<String>()
                     if (useHfMirror) {
-                        // 优先镜像源，备用官方�?
+                        // 优先镜像源，备用官方�?
                         urlList.add(model.mirrorUrl)
                         urlList.add(model.url)
                     } else {
-                        // 优先官方源，备用镜像�?
+                        // 优先官方源，备用镜像�?
                         urlList.add(model.url)
                         urlList.add(model.mirrorUrl)
                     }
@@ -569,7 +569,7 @@ class SettingsViewModel(private val appContext: android.app.Application) : ViewM
                                     outputStream.close(); source.close(); response.close()
                                     return@withContext
                                 }
-                                // 暂停检�?- 使用 delay 而非 Thread.sleep
+                                // 暂停检�?- 使用 delay 而非 Thread.sleep
                                 while (_isDownloadPaused.value && job?.isActive == true) {
                                     kotlinx.coroutines.delay(100)
                                 }
@@ -749,7 +749,7 @@ fun SettingsScreen(
     val themePreference by viewModel.themePreference.collectAsState()
     val appLanguage by viewModel.appLanguage.collectAsState()
 
-    val isAccessibilityEnabled = AGIAccessibilityService.instance != null
+    val isAccessibilityEnabled = FrankenAIAccessibilityService.instance != null
     val hasOverlayPermission = Settings.canDrawOverlays(context)
     val pm = context.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
     val isIgnoringBattery = pm.isIgnoringBatteryOptimizations(context.packageName)
@@ -1345,7 +1345,7 @@ fun SettingsModelScreen(onBack: () -> Unit) {
                 Column {
                     Text(stringResource(R.string.model_size_warning_desc), color = AGIText, fontSize = 14.sp, modifier = Modifier.padding(bottom = 8.dp))
                     showCompatibilityWarning.forEach { issue ->
-                        Text("�?$issue", color = AGIText, fontSize = 14.sp, modifier = Modifier.padding(vertical = 2.dp))
+                        Text("�?$issue", color = AGIText, fontSize = 14.sp, modifier = Modifier.padding(vertical = 2.dp))
                     }
                 }
             },
@@ -1800,7 +1800,7 @@ fun SettingsPermissionsScreen(
 ) {
     val context = LocalContext.current
     val scrollState = rememberScrollState()
-    val isAccessibilityEnabled = AGIAccessibilityService.instance != null
+    val isAccessibilityEnabled = FrankenAIAccessibilityService.instance != null
     val hasOverlayPermission = Settings.canDrawOverlays(context)
     val pm = context.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
     val isIgnoringBattery = pm.isIgnoringBatteryOptimizations(context.packageName)

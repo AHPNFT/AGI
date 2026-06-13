@@ -9,7 +9,7 @@ import android.net.Uri
 import android.provider.ContactsContract
 import android.provider.Settings
 import android.widget.Toast
-import ai.frankenai.nativeapp.agent.accessibility.AGIAccessibilityService
+import ai.frankenai.nativeapp.agent.accessibility.FrankenAIAccessibilityService
 
 sealed class ToolResult {
     data class Success(val message: String) : ToolResult()
@@ -233,7 +233,7 @@ object AgentTools {
     }
 
     fun screenClick(x: Float, y: Float): ToolResult {
-        val service = AGIAccessibilityService.instance
+        val service = FrankenAIAccessibilityService.instance
             ?: return ToolResult.Error("Accessibility service not enabled")
         val result = service.performClick(x, y)
         return if (result) ToolResult.Success("Clicked at ($x, $y)")
@@ -241,7 +241,7 @@ object AgentTools {
     }
 
     fun screenSwipe(startX: Float, startY: Float, endX: Float, endY: Float, duration: Long = 300): ToolResult {
-        val service = AGIAccessibilityService.instance
+        val service = FrankenAIAccessibilityService.instance
             ?: return ToolResult.Error("Accessibility service not enabled")
         val result = service.performSwipe(startX, startY, endX, endY, duration)
         return if (result) ToolResult.Success("Swiped from ($startX, $startY) to ($endX, $endY)")
@@ -249,7 +249,7 @@ object AgentTools {
     }
 
     fun screenLongClick(x: Float, y: Float): ToolResult {
-        val service = AGIAccessibilityService.instance
+        val service = FrankenAIAccessibilityService.instance
             ?: return ToolResult.Error("Accessibility service not enabled")
         val result = service.performLongClick(x, y)
         return if (result) ToolResult.Success("Long clicked at ($x, $y)")
@@ -257,7 +257,7 @@ object AgentTools {
     }
 
     fun clickOnText(text: String): ToolResult {
-        val service = AGIAccessibilityService.instance
+        val service = FrankenAIAccessibilityService.instance
             ?: return ToolResult.Error("Accessibility service not enabled")
         val result = service.clickOnText(text)
         return if (result) ToolResult.Success("Clicked on text: $text")
@@ -265,7 +265,7 @@ object AgentTools {
     }
 
     fun getScreenInfo(): ToolResult {
-        val service = AGIAccessibilityService.instance
+        val service = FrankenAIAccessibilityService.instance
             ?: return ToolResult.Error("Accessibility service not enabled")
         val state = service.screenState.value
             ?: return ToolResult.Error("No screen state available")
@@ -298,7 +298,7 @@ object AgentTools {
     }
 
     fun goBack(): ToolResult {
-        val service = AGIAccessibilityService.instance
+        val service = FrankenAIAccessibilityService.instance
             ?: return ToolResult.Error("Accessibility service not enabled")
         return try {
             service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
@@ -309,7 +309,7 @@ object AgentTools {
     }
 
     fun openRecentApps(): ToolResult {
-        val service = AGIAccessibilityService.instance
+        val service = FrankenAIAccessibilityService.instance
             ?: return ToolResult.Error("Accessibility service not enabled")
         return try {
             service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_RECENTS)
@@ -320,7 +320,7 @@ object AgentTools {
     }
 
     fun openNotifications(): ToolResult {
-        val service = AGIAccessibilityService.instance
+        val service = FrankenAIAccessibilityService.instance
             ?: return ToolResult.Error("Accessibility service not enabled")
         return try {
             service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
@@ -331,7 +331,7 @@ object AgentTools {
     }
 
     fun openQuickSettings(): ToolResult {
-        val service = AGIAccessibilityService.instance
+        val service = FrankenAIAccessibilityService.instance
             ?: return ToolResult.Error("Accessibility service not enabled")
         return try {
             service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS)

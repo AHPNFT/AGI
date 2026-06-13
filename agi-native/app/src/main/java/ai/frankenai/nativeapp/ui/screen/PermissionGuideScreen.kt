@@ -84,7 +84,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import ai.frankenai.nativeapp.agent.accessibility.AGIAccessibilityService
+import ai.frankenai.nativeapp.agent.accessibility.FrankenAIAccessibilityService
 import ai.frankenai.nativeapp.agent.permissions.RootCheckResult
 import ai.frankenai.nativeapp.agent.permissions.RootManager
 import ai.frankenai.nativeapp.ui.theme.AGIPrimary
@@ -278,7 +278,7 @@ fun PermissionGuideScreen(onBack: () -> Unit) {
                 desc = stringResource(R.string.onboarding_accessibility_desc),
                 granted = isAccessibilityEnabled,
                 onClick = {
-                    RuntimeLogger.d("PermissionGuide", "[权限引导] 点击无障碍权�?)
+                    RuntimeLogger.d("PermissionGuide", "[权限引导] 点击无障碍权�?)
                     context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     })
@@ -291,7 +291,7 @@ fun PermissionGuideScreen(onBack: () -> Unit) {
                 desc = stringResource(R.string.onboarding_overlay_desc),
                 granted = hasOverlayPermission,
                 onClick = {
-                    RuntimeLogger.d("PermissionGuide", "[权限引导] 点击悬浮窗权�?)
+                    RuntimeLogger.d("PermissionGuide", "[权限引导] 点击悬浮窗权�?)
                     context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).apply {
                         data = Uri.parse("package:${context.packageName}")
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -355,7 +355,7 @@ fun PermissionGuideScreen(onBack: () -> Unit) {
                 desc = stringResource(R.string.onboarding_autostart_desc),
                 granted = false,
                 onClick = {
-                    RuntimeLogger.d("PermissionGuide", "[权限引导] 点击自启动设�?)
+                    RuntimeLogger.d("PermissionGuide", "[权限引导] 点击自启动设�?)
                     tryAutoStartSettings(context)
                 }
             )
@@ -386,7 +386,7 @@ fun PermissionGuideScreen(onBack: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                "通过 ADB 无线调试，AGI 可以远程控制设备。需要填�?ADB 路径和设备地址两个数值�?,
+                "通过 ADB 无线调试，frankenAI 可以远程控制设备。需要填�?ADB 路径和设备地址两个数值�?,
                 color = AGITextSecondary,
                 fontSize = 12.sp
             )
@@ -461,7 +461,7 @@ fun PermissionGuideScreen(onBack: () -> Unit) {
                             it[stringPreferencesKey("adb_device_address")] = adbDeviceValue
                         }
                     }
-                    Toast.makeText(context, "ADB配置已保�?, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "ADB配置已保�?, Toast.LENGTH_SHORT).show()
                 },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(8.dp),
@@ -478,16 +478,16 @@ fun PermissionGuideScreen(onBack: () -> Unit) {
             if (isAccessibilityEnabled && !allSystemAutoGranted) {
                 Button(
                     onClick = {
-                        RuntimeLogger.i("PermissionGuide", "[权限引导] 开始一键自动授权系统权�?)
+                        RuntimeLogger.i("PermissionGuide", "[权限引导] 开始一键自动授权系统权�?)
                         isAutoGranting++
                         autoGrantScope.launch {
-                            val service = AGIAccessibilityService.instance
+                            val service = FrankenAIAccessibilityService.instance
                             if (service == null) {
-                                RuntimeLogger.e("PermissionGuide", "[权限引导] 无障碍服务未启用，无法自动授�?)
+                                RuntimeLogger.e("PermissionGuide", "[权限引导] 无障碍服务未启用，无法自动授�?)
                                 return@launch
                             }
                             if (!hasOverlayPermission) {
-                                RuntimeLogger.i("PermissionGuide", "[权限引导] 自动授予悬浮窗权�?)
+                                RuntimeLogger.i("PermissionGuide", "[权限引导] 自动授予悬浮窗权�?)
                                 ai.frankenai.nativeapp.agent.permissions.PermissionManager.autoGrantPermission(context, ai.frankenai.nativeapp.agent.permissions.PermissionType.OVERLAY)
                                 delay(1000)
                                 refreshKey++
@@ -504,7 +504,7 @@ fun PermissionGuideScreen(onBack: () -> Unit) {
                                 delay(1000)
                                 refreshKey++
                             }
-                            RuntimeLogger.i("PermissionGuide", "[权限引导] 一键自动授权完�?)
+                            RuntimeLogger.i("PermissionGuide", "[权限引导] 一键自动授权完�?)
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -738,7 +738,7 @@ private fun checkStoragePerm(context: Context): Boolean {
 }
 
 private fun isAccessibilityServiceEnabled(context: Context): Boolean {
-    val cn = ComponentName(context, "ai.frankenai.nativeapp.agent.accessibility.AGIAccessibilityService")
+    val cn = ComponentName(context, "ai.frankenai.nativeapp.agent.accessibility.FrankenAIAccessibilityService")
     val enabledServices = Settings.Secure.getString(
         context.contentResolver,
         Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
@@ -756,7 +756,7 @@ private fun isAccessibilityServiceEnabled(context: Context): Boolean {
 }
 
 private fun tryAutoStartSettings(context: Context) {
-    RuntimeLogger.i("PermissionGuide", "[权限引导] 尝试打开自启动设�?)
+    RuntimeLogger.i("PermissionGuide", "[权限引导] 尝试打开自启动设�?)
     
     val manufacturer = Build.MANUFACTURER.lowercase()
     RuntimeLogger.i("PermissionGuide", "[权限引导] 设备厂商: $manufacturer")
@@ -801,9 +801,9 @@ private fun tryAutoStartSettings(context: Context) {
     try {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)
-        RuntimeLogger.i("PermissionGuide", "[权限引导] 成功跳转自启动设�?)
+        RuntimeLogger.i("PermissionGuide", "[权限引导] 成功跳转自启动设�?)
     } catch (e: Exception) {
-        RuntimeLogger.w("PermissionGuide", "[权限引导] 跳转失败，使用备用方�? ${e.message}")
+        RuntimeLogger.w("PermissionGuide", "[权限引导] 跳转失败，使用备用方�? ${e.message}")
         try {
             val fallbackIntent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                 data = Uri.parse("package:${context.packageName}")
@@ -811,7 +811,7 @@ private fun tryAutoStartSettings(context: Context) {
             }
             context.startActivity(fallbackIntent)
         } catch (e2: Exception) {
-            RuntimeLogger.e("PermissionGuide", "[权限引导] 备用方案也失�? ${e2.message}")
+            RuntimeLogger.e("PermissionGuide", "[权限引导] 备用方案也失�? ${e2.message}")
         }
     }
 }

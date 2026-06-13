@@ -169,6 +169,7 @@ GoogleService-Info.plist
 # ========================
 build_log*.txt
 build_errors.txt
+compile_*.txt
 package_log.txt
 missing_*.txt
 *.log

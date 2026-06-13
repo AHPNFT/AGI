@@ -1,4 +1,4 @@
-package ai.frankenai.desktop.agent
+﻿package ai.frankenai.desktop.agent
 
 import ai.frankenai.desktop.llm.ToolDefinition
 import ai.frankenai.desktop.llm.ToolEntry
@@ -1351,7 +1351,7 @@ object DesktopTools {
                 try {
                     if (SystemTray.isSupported()) {
                         val tray = SystemTray.getSystemTray()
-                        val image = java.awt.BufferedImage(16, 16, java.awt.BufferedImage.TYPE_INT_ARGB)
+                        val image = java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB)
                         val g = image.createGraphics()
                         g.color = java.awt.Color.BLUE
                         g.fillRect(0, 0, 16, 16)
@@ -2066,7 +2066,7 @@ object DesktopTools {
                 try {
                     val os = System.getProperty("os.name").lowercase()
                     val command = when {
-                        os.contains("windows") -> "powershell -Command \"(Get-AudioDevice -Playback).Volume\" 2>$null || echo '50'"
+                        os.contains("windows") -> "powershell -Command \"(Get-AudioDevice -Playback).Volume\" 2>${"$"}null || echo '50'"
                         os.contains("mac") -> "osascript -e 'output volume of (get volume settings)' 2>/dev/null || echo '50'"
                         else -> "amixer get Master 2>/dev/null | grep -o '[0-9]*%' | head -1 || echo '50%'"
                     }
@@ -2093,7 +2093,7 @@ object DesktopTools {
                 try {
                     val os = System.getProperty("os.name").lowercase()
                     val command = when {
-                        os.contains("windows") -> "powershell -Command \"(Get-AudioDevice -Playback).Volume = $volume\" 2>$null"
+                        os.contains("windows") -> "powershell -Command \"(Get-AudioDevice -Playback).Volume = $volume\" 2>${"$"}null"
                         os.contains("mac") -> "osascript -e 'set volume output volume $volume' 2>/dev/null"
                         else -> "amixer set Master ${volume}% 2>/dev/null || pactl set-sink-volume @DEFAULT_SINK@ ${volume}% 2>/dev/null"
                     }
@@ -2120,7 +2120,7 @@ object DesktopTools {
                 try {
                     val os = System.getProperty("os.name").lowercase()
                     val command = when {
-                        os.contains("windows") -> if (muted) "powershell -Command \"(Get-AudioDevice -Playback).Mute = ${'$'}true\" 2>$null" else "powershell -Command \"(Get-AudioDevice -Playback).Mute = ${'$'}false\" 2>$null"
+                        os.contains("windows") -> if (muted) "powershell -Command \"(Get-AudioDevice -Playback).Mute = ${'$'}true\" 2>${"$"}null" else "powershell -Command \"(Get-AudioDevice -Playback).Mute = ${'$'}false\" 2>${"$"}null"
                         os.contains("mac") -> if (muted) "osascript -e 'set volume with output muted' 2>/dev/null" else "osascript -e 'set volume without output muted' 2>/dev/null"
                         else -> "amixer set Master ${if (muted) "mute" else "unmute"} 2>/dev/null || pactl set-sink-mute @DEFAULT_SINK@ ${if (muted) "1" else "0"} 2>/dev/null"
                     }
@@ -2146,7 +2146,7 @@ object DesktopTools {
                 try {
                     val os = System.getProperty("os.name").lowercase()
                     val command = when {
-                        os.contains("windows") -> "powershell -Command \"(Get-AudioDevice -Recording).Volume\" 2>$null || echo '50'"
+                        os.contains("windows") -> "powershell -Command \"(Get-AudioDevice -Recording).Volume\" 2>${"$"}null || echo '50'"
                         os.contains("mac") -> "osascript -e 'input volume of (get volume settings)' 2>/dev/null || echo '50'"
                         else -> "amixer get Capture 2>/dev/null | grep -o '[0-9]*%' | head -1 || echo '50%'"
                     }
@@ -2173,7 +2173,7 @@ object DesktopTools {
                 try {
                     val os = System.getProperty("os.name").lowercase()
                     val command = when {
-                        os.contains("windows") -> "powershell -Command \"(Get-AudioDevice -Recording).Volume = $level\" 2>$null"
+                        os.contains("windows") -> "powershell -Command \"(Get-AudioDevice -Recording).Volume = $level\" 2>${"$"}null"
                         os.contains("mac") -> "osascript -e 'set volume input volume $level' 2>/dev/null"
                         else -> "amixer set Capture ${level}% 2>/dev/null || pactl set-source-volume @DEFAULT_SOURCE@ ${level}% 2>/dev/null"
                     }
@@ -2200,7 +2200,7 @@ object DesktopTools {
                 try {
                     val os = System.getProperty("os.name").lowercase()
                     val command = when {
-                        os.contains("windows") -> if (muted) "powershell -Command \"(Get-AudioDevice -Recording).Mute = ${'$'}true\" 2>$null" else "powershell -Command \"(Get-AudioDevice -Recording).Mute = ${'$'}false\" 2>$null"
+                        os.contains("windows") -> if (muted) "powershell -Command \"(Get-AudioDevice -Recording).Mute = ${'$'}true\" 2>${"$"}null" else "powershell -Command \"(Get-AudioDevice -Recording).Mute = ${'$'}false\" 2>${"$"}null"
                         os.contains("mac") -> "osascript -e 'set volume input volume ${if (muted) "0" else "50"}' 2>/dev/null"
                         else -> "amixer set Capture ${if (muted) "mute" else "unmute"} 2>/dev/null || pactl set-source-mute @DEFAULT_SOURCE@ ${if (muted) "1" else "0"} 2>/dev/null"
                     }

@@ -12,7 +12,7 @@ import android.os.SystemClock
 import android.util.Log
 import ai.frankenai.nativeapp.MainActivity
 import ai.frankenai.nativeapp.channel.ChannelBotManager
-import ai.frankenai.nativeapp.service.AGIForegroundService
+import ai.frankenai.nativeapp.service.FrankenAIForegroundService
 import ai.frankenai.nativeapp.util.RuntimeLogger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

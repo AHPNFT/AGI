@@ -32,11 +32,11 @@ val finalVersionCode = newVersionCode
 val finalVersionName = "$versionMajor.$newVersionMinor.$newVersionPatch"
 
 android {
-    namespace = "ai.frankenAI.nativeapp"
+    namespace = "ai.frankenai.nativeapp"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "ai.frankenAI.nativeapp"
+        applicationId = "ai.frankenai.nativeapp"
         minSdk = 26
         targetSdk = 35
         versionCode = finalVersionCode
@@ -79,6 +79,23 @@ android {
         }
     }
 
+    val keystorePropertiesFile = rootProject.file("keystore.properties")
+    val keystoreProperties = Properties()
+    if (keystorePropertiesFile.exists()) {
+        keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+    }
+
+    signingConfigs {
+        create("release") {
+            if (keystorePropertiesFile.exists()) {
+                storeFile = rootProject.file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -86,7 +103,11 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (keystorePropertiesFile.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
     compileOptions {
@@ -115,7 +136,7 @@ android {
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
@@ -126,17 +147,17 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.material.icon.extended)
     implementation(libs.androidx.datastore)
-    implementation("androidx.datastore:datastore-preferences:1.1.7")
+    implementation(libs.datastore.preferences)
     implementation(libs.com.google.code.gson)
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.litertlm)
     implementation(libs.okhttp)
-    implementation("org.java-websocket:Java-WebSocket:1.5.6")
-    implementation("org.apache.commons:commons-compress:1.26.1")
-    implementation("com.google.zxing:core:3.5.3")
-    implementation("com.journeyapps:zxing-android-embedded:4.3.0") { isTransitive = false }
-    implementation("org.nanohttpd:nanohttpd-websocket:2.3.1")
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.18.0") {
+    implementation(libs.java.websocket)
+    implementation(libs.commons.compress)
+    implementation(libs.zxing.core)
+    implementation(libs.zxing.android.embedded) { isTransitive = false }
+    implementation(libs.nanohttpd.websocket)
+    implementation(libs.onnxruntime.android) {
         exclude("**/libonnxruntime.so")
     }
     debugImplementation(libs.androidx.ui.tooling)

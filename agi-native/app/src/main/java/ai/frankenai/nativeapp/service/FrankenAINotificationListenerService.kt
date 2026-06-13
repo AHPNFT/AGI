@@ -4,7 +4,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import ai.frankenai.nativeapp.util.RuntimeLogger
 
-class AGINotificationListenerService : NotificationListenerService() {
+class FrankenAINotificationListenerService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         super.onNotificationPosted(sbn)
@@ -14,9 +14,9 @@ class AGINotificationListenerService : NotificationListenerService() {
             val text = notification.notification.extras.getCharSequence("android.text")?.toString() ?: ""
             if (packageName.contains("sogou", ignoreCase = true)
                 || packageName.contains("inputmethod", ignoreCase = true)
-                || title.contains("输入�?, ignoreCase = true)
+                || title.contains("输入�?, ignoreCase = true)
                 || title.contains("sogou", ignoreCase = true)
-                || text.contains("搜狗输入�?, ignoreCase = true)
+                || text.contains("搜狗输入�?, ignoreCase = true)
                 || text.contains("sogou", ignoreCase = true)) return@let
             RuntimeLogger.d("NotificationListener", "Notification from $packageName: $title - $text")
         }

@@ -140,7 +140,6 @@ class McpServer(private val port: Int = 5100) {
                 is JsonPrimitive -> v.content
                 is JsonArray -> v.toString()
                 is JsonObject -> v.toString()
-                else -> v.toString()
             }
         }
 

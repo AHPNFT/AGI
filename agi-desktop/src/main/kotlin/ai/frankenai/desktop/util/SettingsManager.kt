@@ -4,6 +4,8 @@ import java.io.File
 import java.util.Properties
 
 object SettingsManager {
+    const val VERSION = "1.8.7"
+    
     private val settingsFile = File(System.getProperty("user.home"), ".agi-desktop/settings.properties")
     private val props = Properties()
 
@@ -83,4 +85,8 @@ object SettingsManager {
     var language: String
         get() = getString("language", "")
         set(v) = setString("language", v)
+
+    var darkTheme: Boolean
+        get() = getBool("dark_theme", true)
+        set(v) = setBool("dark_theme", v)
 }

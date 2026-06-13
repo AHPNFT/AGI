@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
 
         val viewModel = MainViewModel(applicationContext)
-        val app = applicationContext as AGIApplication
+        val app = applicationContext as FrankenAIApplication
 
         setContent {
             AGITheme {
@@ -108,7 +108,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        val app = applicationContext as AGIApplication
+        val app = applicationContext as FrankenAIApplication
         val config = checkKeyConfig(applicationContext)
         if (!config.needsConfig && !app.isAppReady.value) {
             app.startDeferredInit()
@@ -141,7 +141,7 @@ class MainActivity : ComponentActivity() {
             val locale = if (langCode.isEmpty()) {
                 Locale.getDefault()
             } else {
-                AGIApplication.localeFromCode(langCode)
+                FrankenAIApplication.localeFromCode(langCode)
             }
             val config = Configuration(context.resources.configuration)
             config.setLocale(locale)
@@ -163,11 +163,11 @@ class MainActivity : ComponentActivity() {
             val missing = mutableListOf<String>()
 
             val hasOverlay = Settings.canDrawOverlays(context)
-            if (!hasOverlay) missing.add("悬浮窗权�?)
+            if (!hasOverlay) missing.add("悬浮窗权限")
 
             val hasRecordAudio = context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) ==
                     android.content.pm.PackageManager.PERMISSION_GRANTED
-            if (!hasRecordAudio) missing.add("麦克风权�?)
+            if (!hasRecordAudio) missing.add("麦克风权限")
 
             return KeyConfigResult(
                 needsConfig = missing.isNotEmpty(),
@@ -176,6 +176,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
 
 @androidx.compose.runtime.Composable
 private fun InitScreen(step: String) {
@@ -210,12 +211,12 @@ private fun InitScreen(step: String) {
             )
             Spacer(modifier = Modifier.height(24.dp))
             Text(
-                text = "初始化，请稍�?dots",
+                text = "初始化，请稍等$dots",
                 color = primaryColor,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
             )
-            if (step.isNotEmpty() && step != "初始化完�?) {
+            if (step.isNotEmpty() && step != "初始化完成") {
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = step,
@@ -318,7 +319,7 @@ private fun ConfigGuideScreen(
             }
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "完成配置后返回即可继�?,
+                text = "完成配置后返回即可继续",
                 color = textSecondaryColor,
                 fontSize = 12.sp
             )

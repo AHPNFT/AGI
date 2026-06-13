@@ -45,10 +45,10 @@ interface SkillManager {
     fun getConfig(): SkillConfig
 }
 
-class AGISkillManager(private val context: Context) : SkillManager {
+class FrankenAISkillManager(private val context: Context) : SkillManager {
     
     companion object {
-        private const val TAG = "AGISkillManager"
+        private const val TAG = "FrankenAISkillManager"
         private const val SKILLS_DIR_NAME = "skills"
         private const val SKILL_FILE_NAME = "SKILL.md"
     }

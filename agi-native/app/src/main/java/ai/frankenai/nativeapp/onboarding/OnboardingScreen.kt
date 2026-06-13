@@ -74,7 +74,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import ai.frankenai.nativeapp.overlay.FloatingBallService
-import ai.frankenai.nativeapp.service.AGIForegroundService
+import ai.frankenai.nativeapp.service.FrankenAIForegroundService
 import ai.frankenai.nativeapp.ui.theme.AGIPrimary
 import ai.frankenai.nativeapp.ui.theme.AGISuccess
 import ai.frankenai.nativeapp.ui.theme.AGIText
@@ -198,7 +198,7 @@ fun OnboardingScreen(
                     if (currentStep < OnboardingStep.Done.index) {
                         currentStep++
                     } else {
-                        AGIForegroundService.start(context)
+                        FrankenAIForegroundService.start(context)
                         if (hasOverlayPermission) {
                             val intent = Intent(context, FloatingBallService::class.java)
                             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
@@ -964,7 +964,7 @@ private fun isIgnoringBatteryOptimizations(context: Context): Boolean {
 
 private fun isAccessibilityServiceEnabled(context: Context): Boolean {
     val am = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
-    val cn = ComponentName(context, "ai.frankenai.nativeapp.agent.accessibility.AGIAccessibilityService")
+    val cn = ComponentName(context, "ai.frankenai.nativeapp.agent.accessibility.FrankenAIAccessibilityService")
     val enabledServices = Settings.Secure.getString(
         context.contentResolver,
         Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES

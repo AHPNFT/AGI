@@ -18,7 +18,7 @@ import ai.frankenai.nativeapp.agent.AgentOrchestratorManager
 import ai.frankenai.nativeapp.util.RuntimeLogger
 import kotlinx.coroutines.*
 
-class AGIForegroundService : Service() {
+class FrankenAIForegroundService : Service() {
 
     private var wakeLock: PowerManager.WakeLock? = null
     private var orchestrator: AgentOrchestrator? = null
@@ -68,7 +68,7 @@ class AGIForegroundService : Service() {
 
     private fun stopOrchestrator() {
         orchestrator = null
-        RuntimeLogger.i(TAG, "Orchestrator reference released (not shutting down, managed by AGIApplication)")
+        RuntimeLogger.i(TAG, "Orchestrator reference released (not shutting down, managed by FrankenAIApplication)")
     }
 
     private fun ensureChannel() {
@@ -96,7 +96,7 @@ class AGIForegroundService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val stopIntent = Intent(this, AGIForegroundService::class.java).apply {
+        val stopIntent = Intent(this, FrankenAIForegroundService::class.java).apply {
             action = ACTION_STOP
         }
         val stopPendingIntent = PendingIntent.getService(
@@ -138,7 +138,7 @@ class AGIForegroundService : Service() {
     }
 
     companion object {
-        private const val TAG = "AGIForegroundService"
+        private const val TAG = "FrankenAIForegroundService"
         private const val CHANNEL_ID = "agi_foreground"
         private const val NOTIFICATION_ID = 1001
         private const val ACTION_UPDATE = "ai.frankenai.nativeapp.ACTION_UPDATE"
@@ -147,7 +147,7 @@ class AGIForegroundService : Service() {
         private const val EXTRA_TEXT = "extra_text"
 
         fun start(context: Context) {
-            val intent = Intent(context, AGIForegroundService::class.java)
+            val intent = Intent(context, FrankenAIForegroundService::class.java)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
             } else {
@@ -156,14 +156,14 @@ class AGIForegroundService : Service() {
         }
 
         fun stop(context: Context) {
-            val intent = Intent(context, AGIForegroundService::class.java).apply {
+            val intent = Intent(context, FrankenAIForegroundService::class.java).apply {
                 action = ACTION_STOP
             }
             context.startService(intent)
         }
 
         fun update(context: Context, title: String, text: String) {
-            val intent = Intent(context, AGIForegroundService::class.java).apply {
+            val intent = Intent(context, FrankenAIForegroundService::class.java).apply {
                 action = ACTION_UPDATE
                 putExtra(EXTRA_TITLE, title)
                 putExtra(EXTRA_TEXT, text)

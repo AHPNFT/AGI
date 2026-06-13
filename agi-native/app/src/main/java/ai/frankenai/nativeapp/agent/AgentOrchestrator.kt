@@ -52,6 +52,21 @@ import ai.frankenai.nativeapp.scheduler.CronJob
 import ai.frankenai.nativeapp.scheduler.CronSchedule
 import ai.frankenai.nativeapp.util.RuntimeLogger
 
+/**
+ * Core agent orchestrator for the Android FrankenAI native application.
+ *
+ * Manages agent lifecycle including:
+ * - Multi-LLM routing (cloud, local GGUF, LiteRT-LLM)
+ * - Tool invocation with parallel execution and permission gating
+ * - Context compression and progressive context discovery
+ * - Memory management via Hermes semantic engine
+ * - Cron-based proactive scheduling
+ *
+ * The orchestrator enforces tool-level permissions (UNRESTRICTED/RESTRICTED/HIGH_RISK)
+ * and supports up to 10 sequential tool-calling iterations per user message.
+ *
+ * @param context Android application context for system service access
+ */
 class AgentOrchestrator(private val context: Context) {
 
     companion object {
