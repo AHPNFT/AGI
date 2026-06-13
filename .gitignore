@@ -213,3 +213,6 @@ replace_l10n.ps1
 replace_l10n2.ps1
 replace_pkg.ps1
 pyrightconfig.json
+
+# Build artifacts
+agi-desktop/bin/
